@@ -27,12 +27,10 @@ export class Sockets {
     return clients
   }
 
-  getByRole(role: UserAccess): ISocketClient[] {
-    const userIds = this.users.filter((k) => k.role && k.role.some((r) => r === role)).map((k) => k.id)
+  getUserIds(role: UserAccess): string[] {
+    const userIds = this.clients.filter((k) => k.role && k.role.some((r) => r === role)).map((k) => k.id)
 
-    const clients = this.clients.filter((k) => userIds.some((uid) => uid === k.userId))
-
-    return clients
+    return userIds
   }
 
   send(uid: string, msg: IZender): void {
@@ -48,12 +46,15 @@ export class Sockets {
 
     if (user === -1) return undefined
 
+    const userRole = this.users[user].role
+
     this.users.splice(user, 1)
 
     const client: ISocketClient = {
       id: clientId,
       userId: uid,
-      socket
+      socket,
+      role: userRole
     }
 
     this.clients.push(client)

@@ -17,7 +17,7 @@ router.get("/get-user", cooldown.user("user", 1000), isUser, async (req: Request
 })
 
 router.post("/sign-in", async (req: Request, res: Response) => {
-  const signIn = rep(await authLogin(req.body, req.query))
+  const signIn = rep(await authLogin(req.user?.id, req.body, req.query))
 
   return res.status(signIn.status).json(signIn)
 })

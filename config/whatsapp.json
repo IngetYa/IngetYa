@@ -1,5 +1,6 @@
 {
   "phone_number": "6282323768559",
   "username": "ingetya",
-  "command": "/Login:IngetYa"
+  "command": "/Login",
+  "client_id": "ca9604bf"
 }

@@ -32,5 +32,9 @@ export const UserRoleAccess: Record<string, ILocale> = {
   reseller: {
     id: "Reseller",
     en: "Reseller"
+  },
+  owner: {
+    id: "Owner",
+    en: "Owner"
   }
 }

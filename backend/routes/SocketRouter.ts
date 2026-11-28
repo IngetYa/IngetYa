@@ -32,7 +32,7 @@ export function startSocketApp(ws: WebSocket, req: Request) {
 
   logger.info(`[SOCKET] Online   ${userId} ${clientId}`)
 
-  webhook("clients", {
+  webhook("service_clients", {
     description: `Id ${userId} Online`,
     color: Colors.Green
   })
@@ -54,7 +54,7 @@ export function startSocketApp(ws: WebSocket, req: Request) {
 
     logger.info(`[SOCKET] Offline  ${userId} ${clientId}`)
 
-    webhook("clients", {
+    webhook("service_clients", {
       description: `Id ${userId} Offline`,
       color: Colors.Red
     })

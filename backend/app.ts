@@ -150,7 +150,7 @@ app.use((err: IAny, req: Request, res: Response, next: NextFunction) => {
 
   logger.error(err)
 
-  webhook("errors", {
+  webhook("core_error", {
     author: { name: "Oops!" },
     description: err,
     timestamp: new Date().toISOString()

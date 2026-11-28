@@ -25,7 +25,7 @@ const CallBackURL: Record<string, IAny> = {
 }
 
 export function isProviderValid(provider: string): boolean {
-  const valid_provider: UserProvider[] = ["google", "github", "discord", "facebook", "luna"]
+  const valid_provider: UserProvider[] = ["ingetya", "google", "luna", "whatsapp"]
 
   if (valid_provider.find((k) => k === provider)) return true
   return false

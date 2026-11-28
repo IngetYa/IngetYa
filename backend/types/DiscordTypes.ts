@@ -32,4 +32,5 @@ export interface IWhatsAppConfig {
   phone_number: string
   username: string
   command: string
+  client_id: string
 }

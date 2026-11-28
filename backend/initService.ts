@@ -61,7 +61,6 @@ async function createUser(): Promise<IUserOutput> {
 
   const userData: IUser = {
     id: newUserId,
-    luna: "0000",
     email,
     name,
     hex: newUserHex,

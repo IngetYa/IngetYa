@@ -36,9 +36,7 @@ export class BotClient extends Client {
   }
 
   async start(appFunc?: () => void) {
-    if (!cfg.APP_PRODUCTION) {
-      return appFunc?.()
-    }
+    if (!cfg.USE_BOT) return appFunc?.()
 
     if (appFunc) {
       this.appFunc = appFunc

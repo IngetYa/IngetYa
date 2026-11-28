@@ -67,18 +67,6 @@
     "id": "Kami udah kirim kode verifikasi 6-digit ke email tersebut. Cek folder spam kalo ga muncul di kontak masuk.",
     "en": "We have sent you an email for your 6-digit verification code. Check the spam folder if it does not appear in your inbox."
   },
-  "auth_whatsapp": {
-    "id": "Nomor WhatsApp",
-    "en": "WhatsApp Number"
-  },
-  "whatsapp_placeholder": {
-    "id": "contoh: 081234567890",
-    "en": "ex: 6281234567890"
-  },
-  "whatsapp_not_valid": {
-    "id": "<b>Nomor WhatsApp gak valid</b><br />Periksa dulu aja dan coba lagi",
-    "en": "<b>Your WhatsApp number is not valid</b><br />Please try again"
-  },
   "auth_form_title": {
     "en": "wants to access your Luna Account",
     "id": "minta izin ke Akun Luna kamu"
@@ -162,6 +150,14 @@
   "auth_otp_expired": {
     "id": "Kode verifikasi yang kamu kirim udah kadaluarsa.<br/>Coba ulang login dari awal.",
     "en": "The verification code you sent has expired.<br/>Please try logging in again from the beginning."
+  },
+  "turnstile_failed": {
+    "id": "Kami ga bisa mastiin kamu robot atau bukan. Coba lagi ya ntar.",
+    "en": "We couldn't verify that you're human. Please try again."
+  },
+  "label_turnstile_long": {
+    "id": "Kalo muter kelamaan, coba cek internet kamu, terus refresh halaman ini.",
+    "en": "If the validation takes too long, please check your internet connection and refresh this page."
   },
   "auth_notice": {
     "id": "Kalo kamu putusin buat bikin akun, artinya kamu udah setuju sama <a href=\"/legal/terms\" target=\"_blank\">Ketentuan Layanan</a> dan <a href=\"/legal/privacy\" target=\"_blank\">Kebijakan Privasi</a> yang berlaku.",

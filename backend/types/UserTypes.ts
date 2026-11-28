@@ -1,4 +1,4 @@
-export type UserProvider = "google" | "discord" | "github" | "tiktok" | "facebook" | "luna"
+export type UserProvider = "ingetya" | "whatsapp" | "google" | "luna"
 
 export interface IExternalUser {
   ok: true
@@ -18,17 +18,27 @@ export interface IUserAuth {
   nickname?: string
 }
 
+export interface IUserData {
+  externalId?: string
+  email?: string
+  phoneNumber?: string
+  name?: string
+  provider: UserProvider
+  linkedAt: number
+}
+
 export type UserAccess = "staff" | "support" | "products" | "orders" | "bills" | "accounts" | "balance" | "reseller" | "owner"
 
 export interface IUser {
   id: string
-  luna: string
   email: string
   name: string
+  nextName?: number
+  data?: IUserData[]
+  access?: UserAccess[]
+  hex: string
   createdAt: number
   updatedAt: number
-  hex: string
-  access?: UserAccess[]
 }
 
 export type IUserTemp = Partial<IUser>

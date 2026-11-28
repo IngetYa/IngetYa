@@ -13,3 +13,4 @@ dist
 ex
 waweb
 .wwebjs_cache
+.wwebjs_auth

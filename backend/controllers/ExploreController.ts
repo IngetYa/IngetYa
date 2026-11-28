@@ -10,7 +10,7 @@ export async function getMe(uid: string): Promise<IUserTemp | undefined> {
 
   return {
     id: user.id,
-    luna: user.luna,
+    data: user.data,
     name: user.name,
     email: user.email,
     access: user.access,

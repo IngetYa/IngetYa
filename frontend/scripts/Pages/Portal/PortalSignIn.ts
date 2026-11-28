@@ -10,8 +10,7 @@ import type { IAny } from "@/types/LibTypes"
 import type { IPortalClass } from "@/types/PortalTypes"
 import { type IRippleReturn, SetRipple } from "@/lib/Ripple"
 import { Colors } from "@/core/Colors"
-
-type AuthMethod = "email" | "whatsapp"
+import { TurnstileService } from "@/lib/Turnstile"
 
 const strings: Record<string, () => string> = {
   redirecting: () => `<i class="fajdr fa-regular fa-check"></i> <span>${lang("redirecting")}</span>`,
@@ -27,7 +26,7 @@ const strings: Record<string, () => string> = {
 }
 
 const emailRegex: RegExp = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/
-const whatsappRegex: RegExp = /^\+?[0-9]{9,15}$/
+// const whatsappRegex: RegExp = /^\+?[0-9]{9,15}$/
 
 const IN_DEVELOPMENTS = ["tiktok", "facebook"]
 
@@ -44,18 +43,23 @@ export class PortalSignIn implements IPortalClass {
   private btnBack?: HTMLDivElement
   private inpOtp?: HTMLInputElement
 
-  private authMethod: AuthMethod = "email"
   private isOtpStep: boolean = false
   private submittedTarget: string = ""
+
+  private turnstile: TurnstileService
 
   private ripples: IRippleReturn[] = []
 
   private onSucessFunc?: (s?: IAny) => IAny
 
+  constructor() {
+    this.turnstile = new TurnstileService()
+  }
+
   private createElement(): void {
     this.el = kel("div", "PortalLogin")
 
-    this.el.innerHTML = `<div class="PortalForms"> <form action="/x/auth/login" class="PortalEmail" id="login-form"> <div class="f"> <div class="title-icons"> <img src="/assets/icons/ingetya-text.svg" alt="[IngetYa Logo]" /> </div> <div class="title-title"></div> <div class="title-desc form-title"><i class="fa-solid fa-circle-notch fa-spin"></i></div> </div> <div class="f"> <div class="btn btn-language"> <i class="fajdr fa-regular fa-language fa-fw"></i> <span>Bahasa/Language</span> <i class="fa-solid fa-chevron-down fa-fw"></i> </div> </div> <div class="f group-primary"></div> <div class="group group-code"></div> <div class="f form-btn-actions"> <button class="btn btn-login"><i class="fa-solid fa-arrow-right-to-arc"></i> <span><i class="fa-solid fa-circle-notch fa-spin"></i></span></button> </div> </form> <div class="PortalOthers"> <div class="portal-other-divider"> <span><i class="fa-solid fa-circle-notch fa-spin"></i></span> </div> <div class="login-providers"> <a href="https://wa.me/6292323768559?text=%2FLoginIngetYa" class="btn btn-whatsapp" id="whatsapp-login"> <img src="/assets/providers/whatsapp.svg" class="provider-icon" /> <span>WhatsApp</span> </a> <a href="/x/auth/google" class="btn btn-google" id="google-login"> <img src="/assets/providers/google.svg" class="provider-icon" /> <span>Google</span> </a> <a href="/x/auth/luna" class="btn btn-luna" id="luna-login"> <img src="/assets/providers/luna.svg" class="provider-icon" /> <span>Luna</span> </a> <a href="/x/auth/hex" class="btn btn-hex" id="hex-login"> <i class="fajdr fa-key"></i> <span>${lang("auth_label_guest")}</span> </a> </div> </div> </div> <div class="PortalAcceptTerms"> <p>By registering, you agree and accept the <a href="/legal/terms" target="_blank">Terms of Serivce</a> and <a href="/legal/privacy" target="_blank">Privacy Policy</a>.</p> </div>`
+    this.el.innerHTML = `<div class="PortalForms"> <form action="/x/auth/login" class="PortalEmail" id="login-form"> <div class="f"> <div class="title-icons"> <img src="/assets/icons/ingetya-text.svg" alt="[IngetYa Logo]" /> </div> <div class="title-title"></div> <div class="title-desc form-title"><i class="fa-solid fa-circle-notch fa-spin"></i></div> </div> <div class="f"> <div class="btn btn-language"> <i class="fajdr fa-regular fa-language fa-fw"></i> <span>Bahasa/Language</span> <i class="fa-solid fa-chevron-down fa-fw"></i> </div> </div> <div class="f group-primary"></div> <div class="group group-code"></div> <div class="f turnstile-field"><div class="card-turnstile no-turnstile" id="turnstile-card-ingetya"><span class="icon"><i class="fa-solid fa-circle-notch fa-spin fa-fw"></i></span> <span class="text"></span></div></div> <div class="f form-btn-actions"> <button class="btn btn-login"><i class="fa-solid fa-arrow-right-to-arc"></i> <span><i class="fa-solid fa-circle-notch fa-spin"></i></span></button> </div> </form> <div class="PortalOthers"> <div class="portal-other-divider"> <span><i class="fa-solid fa-circle-notch fa-spin"></i></span> </div> <div class="login-providers"> <a href="https://wa.me/${whatsapp.phone_number}?text=%2FLoginIngetYa" class="btn btn-whatsapp" id="whatsapp-login"> <img src="/assets/providers/whatsapp.svg" class="provider-icon" /> <span>WhatsApp</span> </a> <a href="/x/auth/google" class="btn btn-google" id="google-login"> <img src="/assets/providers/google.svg" class="provider-icon" /> <span>Google</span> </a> <a href="/x/auth/luna" class="btn btn-luna" id="luna-login"> <img src="/assets/providers/luna.svg" class="provider-icon" /> <span>Luna</span> </a> <a href="/x/auth/hex" class="btn btn-hex" id="hex-login"> <i class="fajdr fa-key"></i> <span>${lang("auth_label_guest")}</span> </a> </div> </div> </div> <div class="PortalAcceptTerms"> <p>By registering, you agree and accept the <a href="/legal/terms" target="_blank">Terms of Serivce</a> and <a href="/legal/privacy" target="_blank">Privacy Policy</a>.</p> </div>`
 
     this.btnLogin = futor(".btn-login", this.el, "button")
     this.groupPrimary = futor(".group-primary", this.el, "div")
@@ -68,13 +72,12 @@ export class PortalSignIn implements IPortalClass {
   }
 
   private renderPrimaryField(): void {
-    const isWa = this.authMethod === "whatsapp"
-    const inputId = isWa ? "login-whatsapp" : "login-email"
-    const inputType = isWa ? "tel" : "email"
-    const autoComplete = isWa ? "tel" : "email"
-    const iconHtml = isWa ? `<img src="/assets/providers/whatsapp.svg" class="provider-icon" width="18" height="18" />` : `<i class="fajdr fa-envelope"></i>`
+    const inputId = "login-email"
+    const inputType = "email"
+    const autoComplete = "email"
+    const iconHtml = `<i class="fajdr fa-envelope"></i>`
 
-    this.groupPrimary.innerHTML = `<label for="${inputId}" class="label-primary">${lang(isWa ? "auth_whatsapp" : "auth_email")}</label> <div class="inp"> <div class="inp-icon">${iconHtml}</div> <input type="${inputType}" name="${inputId}" id="${inputId}" placeholder="${lang(isWa ? "whatsapp_placeholder" : "email_placeholder")}" autocomplete="${autoComplete}" maxlength="1000" required /> </div>`
+    this.groupPrimary.innerHTML = `<label for="${inputId}" class="label-primary">${lang("auth_email")}</label> <div class="inp"> <div class="inp-icon">${iconHtml}</div> <input type="${inputType}" name="${inputId}" id="${inputId}" placeholder="${lang("email_placeholder")}" autocomplete="${autoComplete}" maxlength="1000" required /> </div>`
 
     this.inpPrimary = futor(`#${inputId}`, this.groupPrimary, "input")
   }
@@ -125,43 +128,18 @@ export class PortalSignIn implements IPortalClass {
     if (!confirmed) return
 
     this.clearOtpStep()
-  }
 
-  private async switchAuthMethod(): Promise<void> {
-    if (this.isOtpStep) {
-      const confirmed = await formConfirm({
-        header: lang("label_error_back"),
-        msg: lang("auth_otp_back_confirm")
-      })
-      if (!confirmed) {
-        this.locked = false
-        return
-      }
-      this.clearOtpStep()
-    }
-
-    this.authMethod = this.authMethod === "email" ? "whatsapp" : "email"
-    this.renderPrimaryField()
-    // this.updateMethodToggleButton()
-    this.inpPrimary.focus()
-    this.locked = false
-  }
-
-  private updateMethodToggleButton(): void {
-    const btnToggle = futor("#whatsapp-login", this.el, "a")
-    btnToggle.innerHTML = this.authMethod === "email" ? strings.whatsapp() : strings.email()
-    btnToggle.href = this.authMethod === "email" ? "/x/auth/whatsapp" : "/x/auth/email"
+    this.turnstile.reset()
   }
 
   private updateString(): void {
-    const isWa = this.authMethod === "whatsapp"
-    this.inpPrimary.placeholder = lang(isWa ? "whatsapp_placeholder" : "email_placeholder")
+    this.inpPrimary.placeholder = lang("email_placeholder")
 
     const formTitle = futor(".form-title", this.el)
     formTitle.innerHTML = lang("use_luna")
 
     const primaryLabel = futor(".label-primary", this.el)
-    primaryLabel.innerHTML = lang(isWa ? "auth_whatsapp" : "auth_email")
+    primaryLabel.innerHTML = lang("auth_email")
 
     if (this.isOtpStep) {
       const otpLabel = futor(".label-otp", this.el)
@@ -186,6 +164,9 @@ export class PortalSignIn implements IPortalClass {
 
     const btnHex = futor(".btn-hex", this.el)
     btnHex.innerHTML = strings.hex()
+
+    const humanVerifText = qutor(".card-turnstile .text", this.el)
+    if (humanVerifText) humanVerifText.innerHTML = lang("label_turnstile_long")
   }
 
   private languageListener(): void {
@@ -212,32 +193,38 @@ export class PortalSignIn implements IPortalClass {
     this.locked = true
 
     if (this.isOtpStep) {
-      return await this.formHandleOtp()
+      return await this.formHandleOtp(form)
     }
 
     this.inpPrimary.readOnly = true
 
     const formData = new FormData(form)
-    const isWa = this.authMethod === "whatsapp"
-    const fieldName = isWa ? "login-whatsapp" : "login-email"
-    const rawVal = (formData.get(fieldName)?.toString() || "").trim()
-    const isValid = isWa ? whatsappRegex.test(rawVal.replace(/[\s-]/g, "")) : emailRegex.test(rawVal)
 
-    if (!isValid) {
-      await formAlert(lang(isWa ? "whatsapp_not_valid" : "email_not_valid"))
+    const token = formData.get("cf-turnstile-response")?.toString() || ""
+
+    if (token.length < 8) {
+      await formAlert(lang("turnstile_failed"))
       this.inpPrimary.readOnly = false
       this.locked = false
       return
     }
 
-    const targetValue = isWa ? rawVal.replace(/[\s-]/g, "") : rawVal
+    const email = formData.get("login-email")?.toString() || ""
+    const isValid = emailRegex.test(email)
+
+    if (!isValid) {
+      await formAlert(lang("email_not_valid"))
+      this.inpPrimary.readOnly = false
+      this.locked = false
+      return
+    }
 
     this.btnLogin.innerHTML = strings.processing()
 
     const queryParams = toBase64(getQueries())
-    const payload = isWa ? { whatsapp: targetValue } : { email: targetValue }
+    // const payload = isWa ? { whatsapp: targetValue } : { email: targetValue }
 
-    const res = await xhr.post(`/x/auth/sign-in?i=${queryParams}`, payload)
+    const res = await xhr.post(`/x/auth/sign-in?i=${queryParams}`, { email, token })
 
     await waittime(1000)
 
@@ -249,32 +236,49 @@ export class PortalSignIn implements IPortalClass {
       return
     }
 
-    this.submittedTarget = targetValue
+    this.submittedTarget = email
+
+    this.turnstile.reset()
+
     this.renderOtpField()
 
     this.locked = false
   }
 
-  private async formHandleOtp(): Promise<void> {
+  private async formHandleOtp(form: HTMLFormElement): Promise<void> {
     if (!this.inpOtp) {
       this.locked = false
       return
     }
 
-    const otp = this.inpOtp.value.trim()
+    const formData = new FormData(form)
+
+    const email = this.submittedTarget
+
+    const token = formData.get("cf-turnstile-response")?.toString() || ""
+
+    if (token.length < 8) {
+      await formAlert(lang("turnstile_failed"))
+      this.locked = false
+      return
+    }
+
+    const otp = formData.get("login-otp")?.toString() || ""
     if (!otp || otp.length < 4) {
       await formAlert(lang("auth_otp_not_valid"))
       this.locked = false
       return
     }
 
+    const code = Number(otp)
+
     this.inpOtp.readOnly = true
     this.btnLogin.innerHTML = strings.processing()
 
     const queryParams = toBase64(getQueries())
-    const payload = this.authMethod === "whatsapp" ? { whatsapp: this.submittedTarget, otp } : { email: this.submittedTarget, otp }
+    // const payload = this.authMethod === "whatsapp" ? { whatsapp: this.submittedTarget, otp } : { email: this.submittedTarget, otp }
 
-    const res = await xhr.post(`/x/auth/verify?i=${queryParams}`, payload)
+    const res = await xhr.post(`/x/auth/verify?i=${queryParams}`, { email, code, token })
 
     await waittime(1000)
 
@@ -286,11 +290,14 @@ export class PortalSignIn implements IPortalClass {
       return
     }
 
-    this.goToUserArea(res.data?.url || "/app")
+    this.turnstile.reset()
 
     this.btnLogin.innerHTML = strings.verify()
     this.inpOtp.readOnly = false
     this.locked = false
+
+    this.destroy()
+    this.goToUserArea()
   }
 
   private formListener(): void {
@@ -301,13 +308,11 @@ export class PortalSignIn implements IPortalClass {
     }
   }
 
-  private goToUserArea(url: string): void {
+  private goToUserArea(): void {
     if (this.onSucessFunc) {
       this.onSucessFunc()
       this.onSucessFunc = undefined
     }
-
-    window.location.href = url
   }
 
   private providerListener(): void {
@@ -397,6 +402,10 @@ export class PortalSignIn implements IPortalClass {
   }
 
   destroy() {
+    this.isOtpStep = false
+    this.submittedTarget = ""
+    this.turnstile.remove()
+    this.el.remove()
     this.stopRipples()
 
     this.el.remove()
@@ -408,6 +417,7 @@ export class PortalSignIn implements IPortalClass {
     this.languageListener()
     this.formListener()
     this.providerListener()
+    this.turnstile.render("turnstile-card-ingetya")
     return this
   }
 }

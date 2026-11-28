@@ -6,6 +6,7 @@ export interface ISocketClient {
   id: string
   userId: string
   socket: WebSocket
+  role?: UserAccess[]
 }
 
 export interface ISocketUser {
