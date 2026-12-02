@@ -5,6 +5,7 @@ export interface IExternalUser {
   id: string
   name: string
   email?: string
+  phoneNumber?: string
 }
 
 export interface IUserSession {
@@ -19,7 +20,7 @@ export interface IUserAuth {
 }
 
 export interface IUserData {
-  externalId?: string
+  externalId: string
   email?: string
   phoneNumber?: string
   name?: string
@@ -31,10 +32,11 @@ export type UserAccess = "staff" | "support" | "products" | "orders" | "bills" |
 
 export interface IUser {
   id: string
-  email: string
+  email?: string
+  phoneNumber?: string
   name: string
   nextName?: number
-  data?: IUserData[]
+  data: IUserData[]
   access?: UserAccess[]
   hex: string
   createdAt: number

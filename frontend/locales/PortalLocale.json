@@ -144,12 +144,12 @@
     "en": "User not found - LTX04"
   },
   "auth_otp_notfound": {
-    "id": "Kode verifikasi yang kamu kirim ga ada yang cocok sama akun manapun di Luna",
-    "en": "The verification code you sent doesn't match any account in Luna"
+    "id": "Kode verifikasi yang kamu kirim ga ada yang cocok sama akun manapun di IngetYa",
+    "en": "The verification code you sent doesn't match any account in IngetYa"
   },
   "auth_otp_expired": {
     "id": "Kode verifikasi yang kamu kirim udah kadaluarsa.<br/>Coba ulang login dari awal.",
-    "en": "The verification code you sent has expired.<br/>Please try logging in again from the beginning."
+    "en": "The verification code you sent has expired.<br/>Please try logging in again from the begining."
   },
   "turnstile_failed": {
     "id": "Kami ga bisa mastiin kamu robot atau bukan. Coba lagi ya ntar.",

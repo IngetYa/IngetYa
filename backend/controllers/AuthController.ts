@@ -1,18 +1,14 @@
 import { Colors } from "discord.js"
-import cfg from "#cfg"
-import { genhex, isProd, parseBase64, rNumber, toBase64 } from "#lib/gen"
+import { genhex, isProd, parseBase64, rNumber } from "#lib/gen"
 import { webhook } from "#main/webhook/webhook"
 import UserModel from "#models/UserModel"
 import { IAny, IResTemp } from "#types/LibTypes"
-import { IExternalUser, IUser, IUserTemp } from "#types/UserTypes"
+import { IExternalUser, IUser, IUserData, IUserSession, IUserTemp, UserProvider } from "#types/UserTypes"
 import { validateTurnstile } from "#main/siteVerify"
 import { Auth } from "#main/Auth"
 import logger from "#lib/logger"
 import { emailCode } from "#lib/otpSender"
-
-const HOST: string = isProd ? `https://${cfg.APP_HOST}` : `http://localhost:${cfg.APP_PORT}`
-
-const PROV_HOST = "https://devanka.id/luna"
+import { APIEmbed } from "#types/DiscordTypes"
 
 export async function getMe(uid: string): Promise<IResTemp> {
   const user = await UserModel.findOne({ id: uid }).lean()
@@ -58,9 +54,9 @@ export async function authLogin(uid?: string, s?: IAny, query?: IAny): Promise<I
   const mailValid = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/g
   if (!email.match(mailValid)) return { status: 400, code: "auth_err_02" }
 
-  const q = parseBase64(query.i)
+  const q = query?.i ? parseBase64(query.i) : null
 
-  // if (uid && q?.link?.toString()) return authLinkedLogin(uid, email, s.lang);
+  if (uid && q?.link?.toString()) return authLinkedLogin(uid, email, s.lang)
 
   let gencode: number = rNumber(6)
   const expiry = Date.now() + 1000 * 60 * 10
@@ -131,35 +127,265 @@ export async function authLogin(uid?: string, s?: IAny, query?: IAny): Promise<I
   // return { status: 200, code: "ok", data: { url } }
 }
 
-export async function processThirdParty(usr: IExternalUser): Promise<IResTemp> {
-  const existingAccount = await UserModel.findOne({ luna: usr.id }).lean()
+export async function authVerify(uid: string | undefined, s: IAny, q?: IAny): Promise<IResTemp> {
+  if (!s) return { status: 403, code: "turnstile_failed" }
 
-  if (existingAccount) {
-    return { status: 200, data: { user: existingAccount } }
+  if (isProd) {
+    if (typeof s.token !== "string") return { status: 403, code: "turnstile_failed" }
+
+    const humanVerified = await validateTurnstile(s.token)
+    if (!humanVerified) return { status: 403, code: "turnstile_failed" }
+  }
+
+  const email = s.email.toString().trim() as string
+
+  const mailValid = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/g
+  if (!email.toLowerCase().match(mailValid)) return { status: 400, code: "email_not_valid" }
+
+  if (typeof s.code !== "number" && typeof s.code !== "string") return { status: 404, code: "auth_otp_notfound" }
+
+  const code = Number(s.code)
+
+  const existingAuth = Auth.find({ email })
+
+  if (!existingAuth) {
+    return { status: 404, code: "auth_otp_notfound" }
+  }
+
+  webhook("service_accounts", {
+    description: "Trying to VERIFY",
+    color: Colors.Blurple,
+    fields: [
+      { name: "Email", value: email },
+      { name: "Attemp", value: `${existingAuth.cd + 1}` }
+    ],
+    timestamp: new Date().toISOString()
+  })
+
+  if (!existingAuth.deleting && existingAuth.cd >= 4) {
+    Auth.update({ _id: existingAuth._id }, { deleting: true })
+
+    setTimeout(async () => {
+      Auth.delete({ _id: existingAuth._id })
+    }, 1000 * 10)
+  }
+
+  if (existingAuth.cd >= 4) {
+    return { status: 429, code: "auth_try_rate_limit" }
+  }
+
+  if (existingAuth.otp.code !== code) {
+    Auth.update({ _id: existingAuth._id }, { cd: existingAuth.cd + 1 })
+
+    return { status: 404, code: "auth_otp_notfound" }
+  }
+
+  if (existingAuth.otp.expiry < Date.now()) {
+    return { status: 404, code: "auth_otp_expired", data: { restart: 1 } }
+  }
+
+  if (uid && q?.link?.toString()) return processLinkedUser(uid, email)
+
+  return await processUser(email)
+}
+
+export async function processUser(email: string): Promise<IResTemp> {
+  const provider: UserProvider = "ingetya"
+
+  const existingUser = await UserModel.findOne({
+    data: {
+      $elemMatch: {
+        email: email,
+        provider: provider
+      }
+    }
+  })
+
+  const userSession: Partial<IUserSession> = {}
+
+  if (existingUser) {
+    Auth.delete({ email })
+
+    userSession.id = existingUser.id
+    userSession.createdAt = existingUser.createdAt
+
+    await existingUser.save()
+
+    return { status: 200, data: { user: userSession, step: 3 } }
   }
 
   const userSize = await UserModel.countDocuments()
 
-  const userId = "7" + rNumber(5).toString() + userSize
+  const userId = "7" + rNumber(2).toString() + userSize.toString()
+
+  const userCreated = Date.now()
+
+  const iregex = /[^A-Za-z0-9]/g
+
+  const names = email.split("@")
+  const displayName = names[0].replace(iregex, "")
 
   const newUser: IUser = {
     id: userId,
-    email: usr.email ? usr.email : `usr${usr.id}@luna.devanka.id`,
-    name: usr.name,
+    name: displayName,
+    email,
+    data: [{ externalId: userId, email, provider, linkedAt: userCreated }],
     hex: genhex(2).toUpperCase(),
-    createdAt: Date.now(),
-    updatedAt: Date.now()
+    createdAt: userCreated,
+    updatedAt: userCreated
   }
+
   await UserModel.create(newUser)
 
-  webhook("service_accounts", {
-    title: "Registered",
-    description: `**ID** ${userId}\n**Luna** ${usr.id}`,
+  Auth.delete({ email })
+
+  webhook("service_names", {
+    author: { name: `User ${newUser.id}` },
+    description: "**Claimed**\n" + newUser.name,
     color: Colors.Green,
-    ts: true
+    timestamp: new Date().toISOString()
   })
 
-  return { status: 200, data: { user: newUser } }
+  webhook("service_accounts", {
+    title: `Registered: ID ${userId}`,
+    color: Colors.Green,
+    fields: [
+      { name: "Email", value: email },
+      { name: "Provider", value: provider },
+      { name: "ID", value: userId }
+    ],
+    timestamp: new Date().toISOString()
+  })
+
+  userSession.id = userId
+  userSession.createdAt = userCreated
+
+  return { status: 200, data: { user: userSession, step: 3 } }
+}
+
+export async function processLinkedUser(uid: string, email: string): Promise<IResTemp> {
+  const provider: UserProvider = "ingetya"
+
+  const user = await UserModel.findOne({ id: uid })
+  if (!user) return { status: 400, code: "auth_user_notfound2" }
+
+  const isLinked = user.data.find((d) => d.provider === "ingetya")
+
+  if (isLinked) return { status: 400, code: "auth_had_linked_email" }
+
+  const newProviderData: IUserData = {
+    email: email,
+    externalId: uid,
+    name: `User ${uid}`,
+    provider,
+    linkedAt: Date.now()
+  }
+
+  user.data.push(newProviderData)
+  await user.save()
+
+  Auth.delete({ email })
+
+  webhook("service_accounts", {
+    title: `Linked: ID ${uid}`,
+    color: Colors.Green,
+    fields: [
+      { name: "Email", value: email },
+      { name: "Provider", value: provider },
+      { name: "ID", value: uid }
+    ],
+    timestamp: new Date().toISOString()
+  })
+
+  return { status: 200, data: { step: 3 } }
+}
+
+export async function processThirdParty(usr: IExternalUser, provider: UserProvider): Promise<IResTemp> {
+  const existingUser = await UserModel.findOne({
+    data: {
+      $elemMatch: {
+        externalId: usr.id,
+        provider: provider
+      }
+    }
+  })
+
+  const userSession: Partial<IUserSession> = {}
+
+  if (existingUser) {
+    const providerIndex = existingUser.data.findIndex((d) => d.externalId === usr.id && d.provider === provider)
+
+    if (providerIndex !== -1) {
+      existingUser.data[providerIndex].name = usr.name
+      if (usr.email) existingUser.data[providerIndex].email = usr.email
+      if (usr.phoneNumber) existingUser.data[providerIndex].phoneNumber = usr.phoneNumber
+    }
+
+    await existingUser.save()
+
+    userSession.id = existingUser.id
+    userSession.createdAt = existingUser.createdAt
+
+    return { status: 200, data: { user: userSession } }
+  }
+
+  const userSize = await UserModel.countDocuments()
+
+  const userId = "7" + rNumber(2).toString() + userSize
+
+  const userCreated = Date.now()
+
+  const userString = usr.email || usr.phoneNumber || "unknown"
+  const userLabel = usr.email ? "Email" : "Phone Number"
+
+  const newUser: IUser = {
+    id: userId,
+    email: usr.email,
+    phoneNumber: usr.phoneNumber,
+    name: usr.name,
+    hex: genhex(2).toUpperCase(),
+    data: [
+      {
+        externalId: usr.id,
+        email: usr.email,
+        phoneNumber: usr.phoneNumber,
+        name: usr.name,
+        provider: provider,
+        linkedAt: userCreated
+      }
+    ],
+    createdAt: userCreated,
+    updatedAt: userCreated
+  }
+
+  await UserModel.create(newUser)
+
+  const webhookData: APIEmbed = {
+    title: `Registered: ID ${userId}`,
+    color: Colors.Green,
+    fields: [
+      { name: userLabel, value: userString },
+      { name: "Provider", value: provider },
+      { name: "ID", value: usr.id }
+    ],
+    timestamp: new Date().toISOString()
+  }
+
+  if (usr.name) webhookData.fields!.push({ name: "Name", value: usr.name })
+
+  webhook("service_names", {
+    author: { name: `User ${newUser.id}` },
+    description: "**Claimed**\n" + newUser.name,
+    color: Colors.Green,
+    timestamp: new Date().toISOString()
+  })
+
+  webhook("service_accounts", webhookData)
+
+  userSession.id = userId
+  userSession.createdAt = userCreated
+
+  return { status: 200, data: { user: userSession } }
 }
 
 export async function authLinkedLogin(uid: string, email: string, lang: IAny): Promise<IResTemp> {
@@ -167,7 +393,7 @@ export async function authLinkedLogin(uid: string, email: string, lang: IAny): P
     data: {
       $elemMatch: {
         email: email,
-        provider: "luna"
+        provider: "ingetya"
       }
     }
   })
@@ -179,7 +405,7 @@ export async function authLinkedLogin(uid: string, email: string, lang: IAny): P
   const user = await UserModel.findOne({ id: uid })
   if (!user) return { status: 404, code: "auth_user_notfound3" }
 
-  const isLinked = user.data?.find((d) => d.provider === "luna")
+  const isLinked = user.data.find((d) => d.provider === "ingetya")
   if (isLinked) return { status: 400, code: "auth_had_linked_email" }
 
   const existingAuth = Auth.find({ email })
@@ -228,7 +454,7 @@ export async function authLinkedLogin(uid: string, email: string, lang: IAny): P
     emailCode(email, gencode.toString(), lang)
   }
 
-  webhook("luna-emails", {
+  webhook("service_accounts", {
     author: { name: `User ${uid}` },
     description: "Trying to LINK",
     color: Colors.Blurple,
@@ -237,4 +463,95 @@ export async function authLinkedLogin(uid: string, email: string, lang: IAny): P
   })
 
   return { status: 200, code: "OK", data: { email: email, step: 2 } }
+}
+
+export async function processLinkedThirdParty(usr: IExternalUser, provider: UserProvider, uid: string): Promise<IResTemp> {
+  const user = await UserModel.findOne({ id: uid })
+
+  if (!user) return { status: 400, code: "auth_user_notfound1" }
+
+  const isLinked = user.data.find((d) => d.provider === provider)
+  if (isLinked) return { status: 400, code: "auth_had_linked_provider" }
+
+  const isUsed = await UserModel.exists({
+    data: {
+      $elemMatch: {
+        externalId: usr.id,
+        provider: provider
+      }
+    }
+  })
+
+  if (isUsed) return { status: 400, code: "auth_provider_existed" }
+
+  const userCreated = Date.now()
+
+  const userString = usr.email || usr.phoneNumber || "unknown"
+  const userLabel = usr.email ? "Email" : "Phone Number"
+
+  const newProviderData: IUserData = {
+    externalId: usr.id,
+    email: usr.email,
+    phoneNumber: usr.phoneNumber,
+    name: usr.name,
+    provider,
+    linkedAt: userCreated
+  }
+
+  user.data.push(newProviderData)
+
+  await user.save()
+
+  const webhookData: APIEmbed = {
+    title: `Linked: ID ${uid}`,
+    color: Colors.Green,
+    fields: [
+      { name: userLabel, value: userString },
+      { name: "Provider", value: provider },
+      { name: "ID", value: usr.id }
+    ],
+    timestamp: new Date().toISOString()
+  }
+
+  if (usr.name) webhookData.fields!.push({ name: "Name", value: usr.name })
+
+  webhook("service_accounts", webhookData)
+
+  return { status: 200 }
+}
+
+export async function unlinkAccount(uid: string, provider: UserProvider): Promise<IResTemp> {
+  const user = await UserModel.findOne({ id: uid })
+
+  if (!user) return { status: 404, code: "auth_user_notfound4" }
+
+  if (user.data.length <= 1) {
+    return { status: 400, code: "auth_last_linked" }
+  }
+
+  const providerIndex = user.data.findIndex((d) => d.provider === provider)
+
+  if (providerIndex === -1) {
+    return { status: 404, code: "auth_provider_notfound" }
+  }
+
+  const unlinkedData = {
+    id: user.data[providerIndex].externalId,
+    provider: user.data[providerIndex].provider
+  }
+
+  user.data.splice(providerIndex, 1)
+  await user.save()
+
+  webhook("service_accounts", {
+    title: `Unlinked: ID ${uid}`,
+    color: Colors.Red,
+    fields: [
+      { name: "Provider", value: provider },
+      { name: "ID", value: unlinkedData.id }
+    ],
+    timestamp: new Date().toISOString()
+  })
+
+  return { status: 200, code: "auth_unlink_success" }
 }

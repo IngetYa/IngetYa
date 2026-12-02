@@ -6,7 +6,9 @@ export type IUserModel = Model<IUser>
 const schema = new Schema(
   {
     id: { type: String, required: true },
-    luna: { type: String, required: true },
+    name: { type: String },
+    email: { type: String },
+    phoneNumber: { type: String },
     data: {
       type: [
         {
@@ -19,9 +21,9 @@ const schema = new Schema(
           _id: false
         }
       ],
+      required: true,
       _id: false
     },
-    name: { type: String },
     createdAt: { type: Number, required: true },
     updatedAt: { type: Number, required: true },
     hex: { type: String, required: true },

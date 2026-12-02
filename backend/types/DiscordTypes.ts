@@ -18,6 +18,7 @@ export interface IWebhookChannels {
   service_bills: string
   service_balance: string
   service_accounts: string
+  service_names: string
   gate_visitors: string
   messaging_category: string
   help_category: string

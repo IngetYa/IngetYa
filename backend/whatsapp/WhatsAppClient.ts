@@ -1,5 +1,5 @@
 import cfg from "#cfg"
-import { isProd, rUid, toBase64 } from "#lib/gen"
+import { isProd, toBase64 } from "#lib/gen"
 import logger from "#lib/logger"
 import shared from "#lib/shared"
 import { sockets } from "#main/Sockets"
@@ -8,6 +8,8 @@ import { IAny } from "#types/LibTypes"
 import fs from "fs"
 import path from "path"
 import { Client, LocalAuth, Message } from "whatsapp-web.js"
+import { AuthWA } from "./WhatsAppAuth"
+import waittime from "#core/waittime"
 
 export interface WhatsAppClientConfig {
   phoneNumber: string
@@ -129,24 +131,10 @@ export class WhatsAppClient {
       const authCommand = shared.waConfig.command.toLowerCase()
 
       if (command === authCommand) {
-        await msg.react("💕")
-
-        const redirect = args[1]
-
-        const state = redirect ? toBase64(redirect) : null
-
-        const stateText = state ? `&state=${state}` : ""
-
-        const password = rUid()
-
-        const target = `${HOST}?code=${password}${stateText}`
-
-        const text = `*IngetYa* verification link to authenticate your account\n> Ignore this link if you do not think you've made a login attempt\n\nLink verifikasi *IngetYa* buat lanjutin login akun\n> Gausah klik link ini Kalo kamu ga ngerasa lagi login\n\n${target}`
-
-        await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
+        await this.sendOTP(msg, args)
       }
 
-      logger.info(`[WA] > ${msg.from}: ${msg.body}`)
+      if (!msg.fromMe) logger.info(`[WA] > ${msg.from}: ${msg.body}`)
     })
 
     this.client.on("auth_failure", async (message: string) => {
@@ -160,6 +148,71 @@ export class WhatsAppClient {
       logger.error(`[WA] Client disconnected: ${reason}`)
       await this.cleanAndRestart(`DISCONNECTED (${reason})`)
     })
+  }
+
+  private async sendOTP(msg: Message, args: string[]): Promise<void> {
+    await msg.react("🕒")
+
+    const phoneNumber = msg.from
+
+    const password = `UWU-${Date.now().toString(36).toUpperCase()}`
+
+    const expiry = Date.now() + 1000 * 60 * 10
+
+    const existingAuth = AuthWA.find({ phoneNumber })
+
+    if (existingAuth) {
+      if (!existingAuth.deleting && existingAuth.rate >= 2) {
+        AuthWA.update({ _id: existingAuth._id }, { deleting: true })
+
+        setTimeout(async () => {
+          AuthWA.delete({ _id: existingAuth._id })
+        }, 1000 * 10)
+      }
+
+      if (existingAuth.rate >= 2) {
+        const text = "You have reached the login request limit. Please try again later.\n= - = - = - =\nKamu udah ngelebihin batas percobaan login. Coba lagi nanti."
+
+        await msg.react("❌")
+
+        await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
+        return
+      }
+
+      AuthWA.update(
+        { _id: existingAuth._id },
+        {
+          rate: existingAuth.rate + 1,
+          code: password,
+          expiry
+        }
+      )
+    } else {
+      const user = await msg.getContact()
+
+      AuthWA.create({
+        phoneNumber,
+        name: user.pushname,
+        code: password,
+        expiry: expiry,
+        rate: 0,
+        cd: 0
+      })
+    }
+
+    const redirect = args[1]
+
+    const state = redirect ? toBase64(redirect) : null
+
+    const stateText = state ? `&state=${state}` : ""
+
+    const target = `${HOST}/x/auth/whatsapp/redirect?code=${password}${stateText}`
+
+    const text = `*IngetYa* verification link to authenticate your account\n> Ignore this link if you do not think you've made a login attempt\n\nLink verifikasi *IngetYa* buat lanjutin login akun\n> Gausah klik link ini Kalo kamu ga ngerasa lagi login\n\n${target}`
+
+    await msg.react("💕")
+
+    await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
   }
 
   public async handleDetachedFrameError(): Promise<void> {

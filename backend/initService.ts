@@ -59,13 +59,16 @@ async function createUser(): Promise<IUserOutput> {
   const newUserId = "7" + rNumber(5).toString() + userSize
   const newUserHex = genhex(2).toUpperCase()
 
+  const now = Date.now()
+
   const userData: IUser = {
     id: newUserId,
+    data: [{ externalId: newUserId, email, name, provider: "ingetya", linkedAt: now }],
     email,
     name,
     hex: newUserHex,
-    updatedAt: Date.now(),
-    createdAt: Date.now(),
+    updatedAt: now,
+    createdAt: now,
     access: ["staff", "support", "products", "orders", "bills", "accounts", "owner"]
   }
 

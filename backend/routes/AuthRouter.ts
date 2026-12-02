@@ -1,10 +1,11 @@
 import express, { NextFunction, Request, Response, Router } from "express"
-import { parseBase64, rep } from "#lib/gen"
-import { authHex, authLogin, getMe, processThirdParty } from "#controllers/AuthController"
-import { getOAuthUrl, getOAuthUser, isProviderValid } from "#main/OAuthFind"
-import { IUser, UserProvider } from "#types/UserTypes"
+import { genhex, parseBase64, rep, toBase64 } from "#lib/gen"
+import { authHex, authLogin, authVerify, getMe, processThirdParty } from "#controllers/AuthController"
+import { IUser, IUserSession, UserProvider } from "#types/UserTypes"
 import { isUser } from "#core/middlewares"
 import { cooldown } from "#core/cooldown"
+import { getOAuthUrl, getOAuthUser, isProviderValid } from "#controllers/OAuthController"
+import { IAny } from "#types/LibTypes"
 
 const router: Router = express.Router()
 
@@ -22,6 +23,31 @@ router.post("/sign-in", async (req: Request, res: Response) => {
   return res.status(signIn.status).json(signIn)
 })
 
+router.post("/verify", async (req: Request, res: Response) => {
+  const q = req.query.i?.toString()
+
+  const userVerified = rep(await authVerify(req.user?.id, req.body, req.query))
+
+  if (!userVerified.ok) {
+    return res.status(userVerified.status).json(userVerified)
+  }
+
+  if ((q?.link?.toString() || "none") === "1") {
+    return res.status(userVerified.status).json(userVerified)
+  }
+
+  const userData = userVerified.data.user as IUserSession
+
+  if (userVerified.status === 200 && userData) {
+    req.user = {
+      id: userData.id,
+      createdAt: userData.createdAt
+    }
+  }
+
+  return res.status(userVerified.status).json(userVerified)
+})
+
 router.post("/user-hex", async (req: Request, res: Response) => {
   const signHex = rep(await authHex(req.body))
 
@@ -37,7 +63,17 @@ router.post("/user-hex", async (req: Request, res: Response) => {
   return res.status(signHex.status).json(signHex)
 })
 
-router.get("/redirect", async (req: Request, res: Response) => {
+const temp: Record<IAny, IAny> = {}
+
+router.get("/:provider/redirect", async (req: Request, res: Response, next: NextFunction) => {
+  const { provider: prov } = req.params
+
+  if (!prov) return next()
+
+  const provider = prov.toString() as UserProvider
+
+  if (!isProviderValid(provider, true)) return next()
+
   const { code, state } = req.query
 
   const userState = (state ? parseBase64(state) : {}) as Record<string, string>
@@ -52,7 +88,7 @@ router.get("/redirect", async (req: Request, res: Response) => {
 
   const userCode = code.toString()
 
-  const user = await getOAuthUser(userCode)
+  const user = await getOAuthUser({ code: userCode, provider })
 
   if (!user || !user.ok || user.error || user.errors) {
     userState.error = "auth_failed"
@@ -62,7 +98,7 @@ router.get("/redirect", async (req: Request, res: Response) => {
     return res.redirect(`/portal?${queryString}`)
   }
 
-  const verifyUser = rep(await processThirdParty(user))
+  const verifyUser = rep(await processThirdParty(user.data, provider))
 
   if (!verifyUser.ok || verifyUser.status !== 200) {
     userState.error = "auth_failed"
@@ -89,11 +125,31 @@ router.get("/redirect", async (req: Request, res: Response) => {
 router.get("/:provider", (req: Request, res: Response, next: NextFunction) => {
   const { provider } = req.params
 
-  if (!isProviderValid(provider.toString())) {
-    return next()
+  if (!isProviderValid(provider.toString())) return next()
+
+  const states = JSON.parse(JSON.stringify(req.query || {}))
+
+  delete states.overwrite
+
+  if (Object.keys(states).length < 1) return next()
+
+  if (req.user) {
+    if (req.query.overwrite?.toString() === "1") {
+      const queryString = new URLSearchParams(states)
+
+      return res.redirect(`/luna/authorize?${queryString}`)
+    }
+
+    if (states.errorParse) states.errorMsg = "Gagal parsing data user"
+
+    const userCloudOTP = genhex(16)
+    states.user = `${req.user.id}.${userCloudOTP}`
+    temp[req.user.id] = userCloudOTP
   }
 
-  return res.redirect(getOAuthUrl(provider as UserProvider, req.query))
+  const oauthUrl = getOAuthUrl(provider as UserProvider, toBase64(states))
+
+  return res.redirect(oauthUrl)
 })
 
 router.get("/logout", (req: Request, res: Response) => {
