@@ -35,6 +35,11 @@ export const TabList = [
     name: "users"
   },
   {
+    id: "wa",
+    icon: "fadr fa-qrcode fa-fw",
+    name: "wa"
+  },
+  {
     id: "me",
     icon: "fajdr fa-user fa-fw",
     name: "me"

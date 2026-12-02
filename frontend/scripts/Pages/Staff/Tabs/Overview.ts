@@ -9,6 +9,7 @@ import { type IRippleReturn } from "@/lib/Ripple"
 import { formAbort } from "@/lib/modal"
 import db from "../data/db"
 import xhr from "@/lib/xhr"
+import { createRedirect } from "@/lib/gen"
 import type { IOverview } from "../types/EmbededAPITypes"
 import { toText } from "@/lib/gen"
 import { OverviewItemCard } from "../Components/Overview/ItemCard"
@@ -107,10 +108,59 @@ export class Overview implements IPrimary {
     this.loaders.forEach((eloader) => eloader.remove())
   }
 
+  private renderError(code: string | undefined): void {
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      while (this.efield.firstChild) {
+        this.efield.firstChild.remove()
+      }
+      this.loaders.splice(0, this.loaders.length)
+      this.writeLoading()
+      this.writeData()
+    }
+
+    box.append(p, btn)
+    this.efield.append(box)
+  }
+
   private async writeData(): Promise<void> {
     if (!db.overview.isLoaded) {
       await waittime(1000)
-      const res = await xhr.forceGet("/x/staff/data/overview")
+      const res = await xhr.get("/x/staff/data/overview", { statusToRetry: [429], retryMs: 2000 })
+
+      if (res.status === 401) {
+        this.isLoaded = true
+        if (!this.isDestroyed) this.deleteLoading()
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        window.location.replace(`/portal?redirect=${createRedirect()}`)
+        return
+      }
+
+      if (!res.ok) {
+        this.isLoaded = true
+        if (!this.isDestroyed) {
+          this.deleteLoading()
+          this.renderError(res.code)
+        }
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        return
+      }
 
       const data = res.data as IOverview[]
 

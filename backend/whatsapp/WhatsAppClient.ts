@@ -18,6 +18,12 @@ export interface WhatsAppClientConfig {
 
 const HOST: string = isProd ? `https://${cfg.APP_HOST}` : `http://localhost:${cfg.APP_PORT}`
 
+interface IWangsafReturn {
+  qr?: string | null
+  isAuthenticated?: boolean
+  disabled?: boolean
+}
+
 export class WhatsAppClient {
   private client: Client | null = null
   private readonly phoneNumber: string
@@ -27,6 +33,7 @@ export class WhatsAppClient {
   private isRestarting: boolean = false
   private pairingRequested: boolean = false
   private isAuthenticated: boolean = false
+  private qrRequested: boolean = false
 
   private _qrString?: string
 
@@ -70,6 +77,7 @@ export class WhatsAppClient {
     this.registerEvents()
 
     logger.info("[WA] Initializing client..")
+    this.qrRequested = true
     await this.client.initialize()
   }
 
@@ -81,9 +89,7 @@ export class WhatsAppClient {
 
       logger.success(`[WA] QR String received`)
 
-      console.log(qr)
-
-      this.checkOwners(qr)
+      this.checkOwnersQR(qr)
 
       // if (this.pairingRequested || !this.client) return
       //   this.pairingRequested = true
@@ -105,6 +111,7 @@ export class WhatsAppClient {
 
     this.client.on("authenticated", () => {
       this.isAuthenticated = true
+      this.checkOwnersAuthenticated()
       logger.success("[WA] Authenticated")
       this.pairingRequested = false
     })
@@ -143,17 +150,20 @@ export class WhatsAppClient {
     })
 
     this.client.on("auth_failure", async (message: string) => {
+      this.isAuthenticated = false
       logger.error(`[WA] Auth failed: ${message}`)
       await this.cleanAndRestart("AUTH_FAILURE")
     })
 
     this.client.on("disconnected", async (reason: string) => {
+      this.isAuthenticated = false
       logger.error(`[WA] Client disconnected: ${reason}`)
       await this.cleanAndRestart(`DISCONNECTED (${reason})`)
     })
   }
 
   public async handleDetachedFrameError(): Promise<void> {
+    this.isAuthenticated = false
     logger.error("[WA] Detached frame detected. Triggering reset process..")
     await this.cleanAndRestart("DETACHED_FRAME")
   }
@@ -223,6 +233,8 @@ export class WhatsAppClient {
       await new Promise((resolve) => setTimeout(resolve, 1500))
       await this.clearSessionAndCache()
 
+      this.qrRequested = false
+
       logger.info("[WA] Restarting initialization..")
       await this.initialize()
     } catch (err) {
@@ -233,18 +245,55 @@ export class WhatsAppClient {
     }
   }
 
-  async checkOwners(qr: string): Promise<void> {
+  private async checkOwnersAuthenticated(): Promise<void> {
+    const owners = sockets.getUserIds("owner")
+
+    if (owners.length < 1) return
+
+    for (const userId of owners) {
+      zender("system", userId, "wangsaf_web", {
+        qr: null,
+        isAuthenticated: true
+      })
+    }
+  }
+
+  private async checkOwnersQR(qr: string): Promise<void> {
     const owners = sockets.getUserIds("owner")
 
     if (owners.length < 1) {
       await this.destroyClient()
       await new Promise((resolve) => setTimeout(resolve, 1500))
       await this.clearSessionAndCache()
+
+      this.qrRequested = false
+      this._qrString = undefined
       return
     }
 
     for (const userId of owners) {
-      zender("system", userId, "whatsapp_qr_string", { qr: qr })
+      zender("system", userId, "wangsaf_web", {
+        qr: qr ?? null,
+        isAuthenticated: this.isAuthenticated
+      })
+    }
+  }
+
+  requestQR(): IWangsafReturn {
+    if (!cfg.USE_WHATSAPP) return { isAuthenticated: false, qr: null, disabled: true }
+
+    if (this.qrRequested) {
+      return {
+        qr: this._qrString,
+        isAuthenticated: this.isAuthenticated
+      }
+    }
+
+    this.initialize()
+
+    return {
+      qr: this._qrString,
+      isAuthenticated: this.isAuthenticated
     }
   }
 }

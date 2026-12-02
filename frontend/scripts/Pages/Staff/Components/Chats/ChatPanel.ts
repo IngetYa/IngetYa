@@ -8,6 +8,7 @@ import { StateManager } from "../../core/StateManager"
 import db from "../../data/db"
 import waittime from "@/lib/waittime"
 import xhr from "@/lib/xhr"
+import { createRedirect } from "@/lib/gen"
 import { BubbleCard } from "./MessageCard"
 import { Colors } from "@/core/Colors"
 import type { HistoryPaginatedResult, IMessageStaff } from "../../types/EmbededAPITypes"
@@ -175,13 +176,67 @@ export class ChatPanel {
 
   async openChat(): Promise<void> {}
 
+  private renderLoading(): void {
+    this.list.forEach((card) => card.destroy())
+    this.list.splice(0, this.list.length)
+    this.efield.innerHTML = `
+      <div class="card card-loading">
+        <div class="card-name"><div class="skeleton"></div></div>
+        <div class="card-text"><div class="skeleton"></div></div>
+        <div class="card-meta"><div class="skeleton"></div></div>
+      </div>`
+  }
+
+  private renderError(code: string | undefined): void {
+    this.list.forEach((card) => card.destroy())
+    this.list.splice(0, this.list.length)
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      this.renderLoading()
+      this.writeData()
+    }
+
+    box.append(p, btn)
+    this.efield.append(box)
+  }
+
   private async writeData(): Promise<void> {
     if (!db.messages.isLoaded) {
       await waittime(1000)
 
-      const res = await xhr.forceGet(`/x/staff/data/messages/${this.roomId}`)
+      const res = await xhr.get(`/x/staff/data/messages/${this.roomId}`, { statusToRetry: [429], retryMs: 2000 })
 
       if (this.isDestroyed) return
+
+      if (res.status === 401) {
+        this.isLoaded = true
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        window.location.replace(`/portal?redirect=${createRedirect()}`)
+        return
+      }
+
+      if (!res.ok) {
+        this.isLoaded = true
+        this.renderError(res.code)
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        return
+      }
 
       const rawData = res.data as HistoryPaginatedResult<IMessageStaff>
 

@@ -8,6 +8,7 @@ import { getLanguage, lang } from "@/core/languages"
 import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
 import { formAbort, formAlert } from "@/lib/modal"
 import xhr from "@/lib/xhr"
+import { createRedirect } from "@/lib/gen"
 import db from "../data/db"
 import type { IBalanceReturn, ITransaction, PaginatedResult } from "../types/EmbededAPITypes"
 import { toCurrency } from "@/lib/gen"
@@ -124,10 +125,75 @@ export class Balance implements IPrimary {
     this.efield = futor(".records-container", this.el, "div")
   }
 
+  private renderLoading(): void {
+    this.deleteList()
+    this.efield.innerHTML = `
+      <div class="record-card">
+        <div class="record-content">
+          <div class="record-header">
+            <div class="record-title"><div class="skeleton"></div></div>
+            <div class="record-amount">
+              <div class="skeleton"></div>
+            </div>
+          </div>
+          <div class="record-meta">
+            <div class="record-note"><div class="skeleton"></div></div>
+            <div class="record-date"><div class="skeleton"></div></div>
+          </div>
+        </div>
+      </div>`
+  }
+
+  private renderError(code: string | undefined, onRetry: () => void): void {
+    this.deleteList()
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      this.renderLoading()
+      onRetry()
+    }
+
+    box.append(p, btn)
+    this.efield.append(box)
+  }
+
   private async writeData(): Promise<void> {
     if (!db.balance.isLoaded) {
       await waittime(1000)
-      const res = await xhr.forceGet("/x/staff/data/balance", 2000)
+      const res = await xhr.get("/x/staff/data/balance", { statusToRetry: [429], retryMs: 2000 })
+
+      if (res.status === 401) {
+        this.transactionLoaded = true
+        this.isLoaded = true
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        window.location.replace(`/portal?redirect=${createRedirect()}`)
+        return
+      }
+
+      if (!res.ok) {
+        if (!this.isDestroyed) {
+          this.transactionLoaded = true
+          this.isLoaded = true
+          this.renderError(res.code, () => this.writeData())
+          if (this.onLoaded) {
+            this.onLoaded()
+            this.onLoaded = undefined
+          }
+        }
+        return
+      }
 
       const data = res.data as IBalanceReturn
 
@@ -170,7 +236,19 @@ export class Balance implements IPrimary {
 
   private async changePage(n: number): Promise<void> {
     await waittime(1000)
-    const res = await xhr.forceGet(`/x/staff/data/transaction/${n}`)
+    const res = await xhr.get(`/x/staff/data/transaction/${n}`, { statusToRetry: [429], retryMs: 2000 })
+
+    if (res.status === 401) {
+      window.location.replace(`/portal?redirect=${createRedirect()}`)
+      return
+    }
+
+    if (!res.ok) {
+      if (!this.isDestroyed) {
+        this.renderError(res.code, () => this.changePage(n))
+      }
+      return
+    }
 
     const data = res.data as PaginatedResult<ITransaction>
 

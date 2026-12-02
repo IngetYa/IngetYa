@@ -20,6 +20,10 @@ export class Splash {
 
   private createElement(): void {
     this.el = kel("div", "Splash")
+    this.afterCreation()
+  }
+
+  private afterCreation(): void {
     this.el.innerHTML = `<img src="/assets/icons/ingetya-text.svg" alt="IngetYa Logo" /><div class="loader"><i class="fas fa-circle-notch fa-spin"></i> ${lang("initializing")}</div>`
   }
 
@@ -40,14 +44,40 @@ export class Splash {
     loader.append(p, a)
   }
 
+  private renderRetryButton(): void {
+    const loader = futor(".loader", this.el)
+
+    while (loader.firstChild) {
+      loader.firstChild.remove()
+    }
+
+    const p = kel("p", "text-signin")
+    p.innerHTML = lang("splash_error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = lang("retry")
+    btn.onclick = () => {
+      this.afterCreation()
+      this.loadData()
+    }
+
+    loader.append(p, btn)
+  }
+
   async loadData(): Promise<void> {
-    const res = await xhr.forceGet("/x/profile/details")
+    const res = await xhr.get("/x/profile/details", { statusToRetry: [429], retryMs: 2000 })
 
     if (res.status === 401) {
       await waittime(1000)
       const redirectUrl = createRedirect()
       this.renderSignButton(redirectUrl)
       window.location.replace(`/portal?redirect=${redirectUrl}`)
+      return
+    }
+
+    if (!res.ok) {
+      await waittime(1000)
+      this.renderRetryButton()
       return
     }
 

@@ -4,6 +4,8 @@ import { type IRippleReturn } from "@/lib/Ripple"
 import { formAbort } from "@/lib/modal"
 import db from "../data/db"
 import xhr from "@/lib/xhr"
+import { createRedirect } from "@/lib/gen"
+import { lang } from "@/core/languages"
 import type { HistoryPaginatedResult } from "../types/EmbededAPITypes"
 import type { IConvo } from "@/types/ServiceTypes"
 import { ConvoCard, NoDataConvoCard } from "../Components/Chats/ConvoCard"
@@ -103,11 +105,84 @@ export class Chats {
     this.efield = futor(".FlatList .List", this.el, "div")
   }
 
+  private renderLoading(): void {
+    this.deleteList()
+    this.efield.innerHTML = `
+      <div class="UserCard">
+        <div class="UserProfile">
+          <div class="avatar skeleton"></div>
+          <div class="info">
+            <div class="name"><div class="skeleton"></div></div>
+            <div class="snippet"><div class="skeleton"></div></div>
+          </div>
+        </div>
+        <div class="UserStatus">
+          <div class="time"><div class="skeleton"></div></div>
+        </div>
+      </div>
+      <div class="UserCard">
+        <div class="UserProfile">
+          <div class="avatar skeleton"></div>
+          <div class="info">
+            <div class="name"><div class="skeleton"></div></div>
+            <div class="snippet"><div class="skeleton"></div></div>
+          </div>
+        </div>
+        <div class="UserStatus">
+          <div class="time"><div class="skeleton"></div></div>
+        </div>
+      </div>`
+  }
+
+  private renderError(code: string | undefined): void {
+    this.deleteList()
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      this.renderLoading()
+      this.writeData()
+    }
+
+    box.append(p, btn)
+    this.efield.append(box)
+  }
+
   private async writeData(): Promise<void> {
     if (!db.convo.isLoaded) {
       await waittime(1000)
 
-      const res = await xhr.forceGet(`/x/staff/data/convo`)
+      const res = await xhr.get(`/x/staff/data/convo`, { statusToRetry: [429], retryMs: 2000 })
+
+      if (res.status === 401) {
+        this.isLoaded = true
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        window.location.replace(`/portal?redirect=${createRedirect()}`)
+        return
+      }
+
+      if (!res.ok) {
+        this.isLoaded = true
+        if (!this.isDestroyed) {
+          this.renderError(res.code)
+        }
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        return
+      }
 
       const data = res.data as HistoryPaginatedResult<IConvo>
 

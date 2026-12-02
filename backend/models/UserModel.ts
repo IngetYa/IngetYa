@@ -7,7 +7,20 @@ const schema = new Schema(
   {
     id: { type: String, required: true },
     luna: { type: String, required: true },
-    email: { type: String, required: true },
+    data: {
+      type: [
+        {
+          externalId: { type: String },
+          email: { type: String },
+          phoneNumber: { type: String },
+          name: { type: String },
+          provider: { type: String, enum: ["ingetya", "whatsapp", "google", "luna"], required: true },
+          linkedAt: { type: Number, required: true },
+          _id: false
+        }
+      ],
+      _id: false
+    },
     name: { type: String },
     createdAt: { type: Number, required: true },
     updatedAt: { type: Number, required: true },

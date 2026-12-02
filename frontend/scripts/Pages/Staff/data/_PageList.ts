@@ -35,8 +35,13 @@ export const PagesRoot = [
     group: "primary"
   },
   {
-    id: "me",
+    id: "wa",
     n: 8,
+    group: "primary"
+  },
+  {
+    id: "me",
+    n: 9,
     group: "primary"
   }
 ]

@@ -63,6 +63,10 @@
     "id": "Cari",
     "en": "Find"
   },
+  "retry": {
+    "id": "Coba Lagi",
+    "en": "Retry"
+  },
   "not_found": {
     "id": "Data engga ketemu",
     "en": "Your requested data is not found"
@@ -86,6 +90,10 @@
   "splash_btn_login": {
     "id": "Login Sekarang",
     "en": "Login Now"
+  },
+  "splash_error": {
+    "id": "Lagi ada masalah nih. Coba lagi ntar ya.",
+    "en": "Our app is currently experiencing an unexpected issue. Please try again later."
   },
   "tab_explore": {
     "id": "Eksplor",

@@ -66,7 +66,7 @@ async function createUser(): Promise<IUserOutput> {
     hex: newUserHex,
     updatedAt: Date.now(),
     createdAt: Date.now(),
-    access: ["staff", "support", "products", "orders", "bills", "accounts"]
+    access: ["staff", "support", "products", "orders", "bills", "accounts", "owner"]
   }
 
   const user = await UserModel.create(userData)

@@ -11,6 +11,7 @@ import { IResTemp } from "#types/LibTypes"
 import { IBill, IConvo, IMessage, IOrder } from "#types/ServiceTypes"
 import { IBalance, ITransaction } from "#types/StaffTypes"
 import { IUser } from "#types/UserTypes"
+import wa from "../whatsapp/wa"
 
 export interface IOverviewReturn {
   id: string
@@ -267,4 +268,14 @@ export async function getDataMessage(_uid: string, roomId: string, cursor?: stri
   }
 
   return { status: 200, data: messages }
+}
+
+export async function getWangsafQR(uid: string): Promise<IResTemp> {
+  const isOwner = await UserModel.exists({ id: uid, access: /^owner/ })
+
+  if (!isOwner) return { status: 403, code: "forbidden" }
+
+  const wangsafData = wa.requestQR()
+
+  return { status: 200, data: wangsafData }
 }

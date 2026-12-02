@@ -147,7 +147,8 @@ img {
   .loader {
     margin-top: v.$medPadding;
     text-align: center;
-    .btn-signin {
+    .btn-signin,
+    .btn-retry {
       display: block;
       width: fit-content;
       margin: 0 auto;
@@ -173,6 +174,27 @@ img {
   .light {
     background-color: rgba(v.$white, 0.1);
     animation: skeletonWhite 1s ease infinite alternate;
+  }
+}
+
+.fetch-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 1.5rem;
+  width: 100%;
+  text-align: center;
+  .text-error {
+    color: v.$text-secondary;
+    font-weight: 500;
+  }
+  .btn-retry {
+    padding: v.$smallPadding v.$medPadding;
+    border-radius: 5px;
+    color: v.$white;
+    background-color: v.$text-primary;
   }
 }
 

@@ -45,38 +45,34 @@ async function efetch(method: IRequestType, url: string, s?: IAny, isFile?: bool
   }
 }
 
-async function forceFetchGet(ref: string, ms: number): Promise<IResponse> {
-  const response = await efetch("GET", ref)
-
-  if (response.status === 401 || response.status === 403) return response
-
-  if (!response.ok) {
-    await waittime(ms)
-    return forceFetchGet(ref, ms)
-  }
-  return response
+interface IFetchOptions {
+  statusToRetry?: number[]
+  isFile?: boolean
+  retryMs?: number
 }
 
-async function forceFetchPost(ref: string, ms: number, s?: IAny): Promise<IResponse> {
-  const response = await efetch("POST", ref, s)
-  if (!response.ok) {
+async function handleFetch(method: IRequestType, ref: string, s?: IAny, options?: IFetchOptions): Promise<IResponse> {
+  const response = await efetch(method, ref, s)
+
+  const status = response.status
+
+  const retryList = options?.statusToRetry || []
+
+  const ms = options?.retryMs || 1000
+
+  if (retryList.some((k) => k === status)) {
     await waittime(ms)
-    return forceFetchPost(ref, s, ms)
+    return handleFetch(method, ref, s, options)
   }
+
   return response
 }
 
 export default {
-  async get(ref: string): Promise<IResponse> {
-    return await efetch("GET", ref)
+  async get(ref: string, options?: IFetchOptions): Promise<IResponse> {
+    return await handleFetch("GET", ref, undefined, options)
   },
-  async post(ref: string, s?: IAny, isFile?: boolean): Promise<IResponse> {
-    return await efetch("POST", ref, s, isFile)
-  },
-  async forceGet(ref: string, ms: number = 2000): Promise<IResponse> {
-    return await forceFetchGet(ref, ms)
-  },
-  async forcePost(ref: string, ms: number = 2000, s?: IAny): Promise<IResponse> {
-    return await forceFetchPost(ref, s, ms)
+  async post(ref: string, s?: IAny, options?: IFetchOptions): Promise<IResponse> {
+    return await handleFetch("POST", ref, s, options)
   }
 }

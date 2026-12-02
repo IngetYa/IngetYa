@@ -63,6 +63,10 @@
     "id": "Cari",
     "en": "Find"
   },
+  "retry": {
+    "id": "Coba Lagi",
+    "en": "Retry"
+  },
   "not_found": {
     "id": "Data engga ketemu",
     "en": "Your requested data is not found"
@@ -183,6 +187,10 @@
     "id": "Login Sekarang",
     "en": "Login Now"
   },
+  "splash_error": {
+    "id": "Lagi ada masalah nih. Coba lagi ntar ya.",
+    "en": "Our app is currently experiencing an unexpected issue. Please try again later."
+  },
   "page_info": {
     "id": "Halaman",
     "en": "Page"
@@ -214,6 +222,10 @@
   "tab_users": {
     "id": "User",
     "en": "Users"
+  },
+  "tab_wa": {
+    "id": "Wangsaf",
+    "en": "Wangsaf"
   },
   "tab_me": {
     "id": "Akun",
@@ -426,5 +438,25 @@
   "message_file_not_found": {
     "id": "File yang direquest ga ketemu",
     "en": "The file can't be found"
+  },
+  "wa_instruction": {
+    "id": "Scan QR Code ini buat sambungin WhatsApp Web",
+    "en": "Scan this QR Code to authenticate the WhatsApp Web"
+  },
+  "wa_unsupported": {
+    "id": "Browser kamu ga support pembuatan QR Code",
+    "en": "Your browser DOES NOT support QR Code creation"
+  },
+  "wa_authenticated": {
+    "id": "WhatsApp Web udah berhasil disambungin",
+    "en": "WhatsApp Web has already been authenticated"
+  },
+  "wa_not_used": {
+    "id": "Properti config WhatsApp Web lagi dimatiin",
+    "en": "WhatsApp Web config is disabled"
+  },
+  "wa_forbidden": {
+    "id": "Eits, kamu ga boleh ke sini ya..",
+    "en": "You're not allowed to see this.."
   }
 }

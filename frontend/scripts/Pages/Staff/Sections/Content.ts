@@ -13,6 +13,7 @@ import { Bills } from "../Tabs/Bills"
 import { Users } from "../Tabs/Users"
 import { Account } from "../Tabs/Account"
 import { Products } from "../Tabs/Products"
+import { Wangsaf } from "../Tabs/Wangsaf"
 
 export interface IContentConfig {
   king: StackPrimary
@@ -103,8 +104,12 @@ export class Content {
       this.sectNum = 7
       this.sectName = "users"
       await this.addSect(new Users({ king: this.king, anim, manager: this.manager }), anim, hierarchy)
-    } else if (rootName === "me") {
+    } else if (rootName === "wa") {
       this.sectNum = 8
+      this.sectName = "wa"
+      await this.addSect(new Wangsaf({ king: this.king, anim, manager: this.manager }), anim, hierarchy)
+    } else if (rootName === "me") {
+      this.sectNum = 9
       this.sectName = "me"
       await this.addSect(new Account({ king: this.king, anim, manager: this.manager }), anim, hierarchy)
     }

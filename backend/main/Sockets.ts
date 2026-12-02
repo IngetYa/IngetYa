@@ -28,7 +28,7 @@ export class Sockets {
   }
 
   getUserIds(role: UserAccess): string[] {
-    const userIds = this.clients.filter((k) => k.role && k.role.some((r) => r === role)).map((k) => k.id)
+    const userIds = this.clients.filter((k) => k.role && k.role.some((r) => r === role)).map((k) => k.userId)
 
     return userIds
   }

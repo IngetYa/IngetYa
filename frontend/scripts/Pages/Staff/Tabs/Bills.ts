@@ -10,6 +10,7 @@ import { PageBar } from "@/lib/PageBar"
 import { CellRow, NoDataCellRow } from "../Components/Bills/CellRow"
 import db from "../data/db"
 import xhr from "@/lib/xhr"
+import { createRedirect } from "@/lib/gen"
 import type { IBillStaff, PaginatedResult } from "../types/EmbededAPITypes"
 import { formAbort } from "@/lib/modal"
 
@@ -115,9 +116,9 @@ export class Bills implements IPrimary {
   private async writeData(): Promise<void> {
     if (!db.bills.isLoaded) {
       await waittime(1000)
-      await this.changePage(1)
+      const ok = await this.changePage(1)
 
-      db.bills.isLoaded = true
+      if (ok) db.bills.isLoaded = true
     } else {
       this.deleteList()
 
@@ -149,9 +150,75 @@ export class Bills implements IPrimary {
     parent.append(this.pageBar.html)
   }
 
-  private async changePage(n: number): Promise<void> {
+  private renderLoading(): void {
+    this.deleteList()
+    this.efield.innerHTML = `
+      <tr>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+      </tr>
+      <tr>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+        <td><div class="skeleton"></div></td>
+      </tr>`
+  }
+
+  private renderError(code: string | undefined, onRetry: () => void): void {
+    this.deleteList()
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      this.renderLoading()
+      onRetry()
+    }
+
+    box.append(p, btn)
+
+    const tr = kel("tr", "cell-empty")
+    const td = kel("td")
+    td.colSpan = 7
+    td.append(box)
+    tr.append(td)
+    this.efield.append(tr)
+  }
+
+  private async changePage(n: number): Promise<boolean> {
     await waittime(1000)
-    const res = await xhr.forceGet(`/x/staff/data/bills/${n}`)
+    const res = await xhr.get(`/x/staff/data/bills/${n}`, { statusToRetry: [429], retryMs: 2000 })
+
+    if (res.status === 401) {
+      window.location.replace(`/portal?redirect=${createRedirect()}`)
+      return false
+    }
+
+    if (!res.ok) {
+      if (!this.isDestroyed) {
+        this.renderError(res.code, async () => {
+          const ok = await this.changePage(n)
+          if (ok) db.bills.isLoaded = true
+        })
+      }
+      return false
+    }
 
     const data = res.data as PaginatedResult<IBillStaff>
 
@@ -169,6 +236,7 @@ export class Bills implements IPrimary {
     }
 
     this.renderItems()
+    return true
   }
 
   private deleteList(): void {

@@ -13,7 +13,7 @@ export const Colors = {
   accentGold: "#c69a68",
   accentGoldLight: "#f7f1e8",
 
-  white: "#dedede",
+  white: "#fefefe",
   softwhite: "#abadaf",
   swhite: "#888b91",
   black: "#00000b",

@@ -50,6 +50,10 @@ export function getState(older: IStackHierarchy, newer: IStackHierarchy): STATEN
     if (newRoot === "overview") return STATENUM.BACK
   }
 
+  if (oldRoot === "wa") {
+    if (newRoot === "overview") return STATENUM.BACK
+  }
+
   if (oldRoot === "me") {
     if (newRoot === "overview") return STATENUM.BACK
   }

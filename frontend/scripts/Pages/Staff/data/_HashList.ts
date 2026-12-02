@@ -57,6 +57,11 @@ export const HashList = [
     isRoot: true
   },
   {
+    hash: "wa",
+    childType: null,
+    isRoot: true
+  },
+  {
     hash: "me",
     childType: null,
     isRoot: true

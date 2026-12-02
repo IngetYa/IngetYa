@@ -5,10 +5,11 @@ import { StateManager } from "../../core/StateManager"
 import db from "../../data/db"
 import waittime from "@/lib/waittime"
 import xhr from "@/lib/xhr"
+import { createRedirect, genUniq, toText } from "@/lib/gen"
+import { lang } from "@/core/languages"
 import { BubbleCard } from "./MessageCard"
 import type { IMessagePaginatedResult, IMessageUser } from "../../API/MessagesAPI"
 import type { IConvo } from "@/types/ServiceTypes"
-import { genUniq, toText } from "@/lib/gen"
 import { ChatInputAttachment } from "./ChatInputAttachment"
 import { selectFile } from "@/core/FilePicker"
 import { sendChatMessage } from "@/lib/ChatSender"
@@ -157,15 +158,70 @@ export class ChatPanel {
     window.addEventListener("resize", this.onWindowResize)
   }
 
+  private renderLoading(): void {
+    this.list.forEach((card) => card.destroy())
+    this.list.splice(0, this.list.length)
+    this.efield.innerHTML = `
+      <div class="card card-loading">
+        <div class="card-name"><div class="skeleton"></div></div>
+        <div class="card-text"><div class="skeleton"></div></div>
+        <div class="card-meta"><div class="skeleton"></div></div>
+      </div>`
+  }
+
+  private renderError(code: string | undefined): void {
+    this.list.forEach((card) => card.destroy())
+    this.list.splice(0, this.list.length)
+    while (this.efield.firstChild) {
+      this.efield.firstChild.remove()
+    }
+
+    const box = kel("div", "fetch-error")
+    box.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:1.5rem;width:100%;text-align:center;"
+
+    const p = kel("p", "text-error")
+    p.innerHTML = lang(code || "error")
+
+    const btn = kel("div", "btn btn-retry")
+    btn.innerHTML = `<i class="fas fa-rotate-right"></i> ${lang("retry")}`
+    btn.onclick = () => {
+      this.renderLoading()
+      this.writeData()
+    }
+
+    box.append(p, btn)
+    this.efield.append(box)
+  }
+
   private async writeData(): Promise<void> {
     if (!db.messages.isLoaded) {
       await waittime(1000)
 
-      const res = await xhr.forceGet(`/x/message/data/messages/${this.roomId}`)
+      const res = await xhr.get(`/x/message/data/messages/${this.roomId}`, { retryMs: 2000, statusToRetry: [429] })
 
       if (this.isDestroyed) return
 
-      if (res.ok && res.data) {
+      if (res.status === 401) {
+        this.isLoaded = true
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        window.location.replace(`/portal?redirect=${createRedirect()}`)
+        return
+      }
+
+      if (!res.ok) {
+        this.isLoaded = true
+        this.renderError(res.code)
+        if (this.onLoaded) {
+          this.onLoaded()
+          this.onLoaded = undefined
+        }
+        return
+      }
+
+      if (res.data) {
         const rawData = res.data as IMessagePaginatedResult<IMessageUser>
 
         const data: IMessagePaginatedResult<IMessageUser> = {

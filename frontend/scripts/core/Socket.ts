@@ -4,14 +4,18 @@ import waittime from "@/lib/waittime"
 type SocketMessageMethod = (msg?: IAny) => void
 type SocketDisconnectMethod = () => void
 
+type SocketMessageRecord = Record<string, SocketMessageMethod>
+
 function socketError(_err: Event) {
-  // console.error(_err)
+  console.error(_err)
 }
 
 export class Socket {
   private ws?: WebSocket
   private isExited: number = 0
   private _id!: string
+
+  private messageRecord: SocketMessageRecord = {}
 
   private messageMethods: SocketMessageMethod[] = []
   private disconnectMethods: SocketDisconnectMethod[] = []
@@ -22,8 +26,15 @@ export class Socket {
     this.messageListener = (data) => {
       try {
         const msg = JSON.parse(data.data.toString())
+        console.log(msg)
 
-        this.messageMethods.forEach((msgHandler) => msgHandler(msg))
+        const msgType = msg.type
+
+        const msgRecord = this.messageRecord[msgType]
+
+        if (msgRecord) msgRecord(msg)
+
+        // this.messageMethods.forEach((msgHandler) => msgHandler(msg))
       } catch (_err) {
         // console.error(err)
       }
@@ -32,8 +43,8 @@ export class Socket {
     const socketProtocol = `ws${window.location.protocol === "https:" ? "s" : ""}`
     this.ws = new WebSocket(`${socketProtocol}://${window.location.host}/socket?id=${this._id}`)
 
-    this.ws.addEventListener("error", socketError)
     this.ws.addEventListener("message", this.messageListener!)
+    this.ws.addEventListener("error", socketError)
     this.ws.addEventListener("close", () => this.onClosed(), { once: true })
   }
   destroy(): void {
@@ -55,6 +66,14 @@ export class Socket {
 
   onMessage(newFunc?: SocketMessageMethod): void {
     if (newFunc) this.messageMethods.push(newFunc)
+  }
+
+  addMessageListener(msgType: string, newFunc: SocketMessageMethod): void {
+    this.messageRecord[msgType] = newFunc
+  }
+
+  removeMessageListener(msgType: string): void {
+    delete this.messageRecord[msgType]
   }
 
   onDisconnect(newFunc?: SocketDisconnectMethod): void {

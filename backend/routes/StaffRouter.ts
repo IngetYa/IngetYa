@@ -4,7 +4,7 @@ import { cooldown } from "#core/cooldown"
 import { isStaff } from "#core/middlewares"
 import { rep } from "#lib/gen"
 import { getUserData } from "#controllers/ProfileController"
-import { getDataBalance, getDataBills, getDataConvo, getDataMessage, getDataOrders, getDataOverview, getDataTransactions, getDataUsers } from "#controllers/StaffController"
+import { getDataBalance, getDataBills, getDataConvo, getDataMessage, getDataOrders, getDataOverview, getDataTransactions, getDataUsers, getWangsafQR } from "#controllers/StaffController"
 
 const router: Router = express.Router()
 
@@ -74,6 +74,12 @@ router.get("/data/messages/:roomId{/:cursor}", cooldown.user("data", 1000), expr
   const messageData = rep(await getDataMessage(req.user!.id, roomId?.toString(), cursor?.toString()))
 
   return res.status(messageData.status).json(messageData)
+})
+
+router.get("/wangsaf-qr", isStaff, cooldown.user("wangsaf", 1000), express.json({ limit: "100KB" }), async (req: Request, res: Response) => {
+  const wangsaf = rep(await getWangsafQR(req.user!.id))
+
+  return res.status(wangsaf.status).json(wangsaf)
 })
 
 export default router
