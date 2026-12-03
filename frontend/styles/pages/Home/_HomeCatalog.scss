@@ -1,0 +1,141 @@
+@use "../../core/constants" as v;
+@use "./HomeTokens" as h;
+
+.catalog-section {
+  padding-block: 5.5rem;
+  background-color: h.$wine-merlot;
+  color: h.$cream-ivory;
+}
+
+.catalog-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 2.75rem;
+}
+
+.filter-chip {
+  padding: 0.55rem 1.15rem;
+  border-radius: h.$radius-pill;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: h.$rose-blush;
+  background-color: h.$wine-deep;
+  border: 1px solid h.$wine-merlot;
+
+  &.is-active {
+    background-color: h.$wine-rose;
+    color: h.$cream-ivory;
+    border-color: h.$gold-bright;
+  }
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.75rem;
+}
+
+.explore-item {
+  position: relative;
+  background-color: rgba(h.$wine-velvet, 0.6);
+  border: 1px solid h.$wine-merlot;
+  color: h.$cream-ivory;
+  border: 1px solid h.$wine-merlot;
+  border-radius: 12px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &.is-hidden {
+    display: none;
+  }
+
+  .thumbnail {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background-color: #3d122b;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      -o-object-fit: cover;
+      object-position: center;
+      -o-object-position: center;
+    }
+  }
+
+  .item-badge {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.7rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: h.$radius-pill;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: h.$wine-obsidian;
+    color: h.$cream-ivory;
+    border: 1px solid h.$wine-merlot;
+
+    &.badge-gold {
+      background-color: h.$gold-bright;
+      color: h.$wine-obsidian;
+      border-color: h.$gold;
+    }
+  }
+
+  .tags {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.25rem;
+  }
+
+  .tag {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: h.$gold-bright;
+
+    &::before {
+      content: "\f02b";
+      font-family: "Font Awesome 7 Jelly Duo";
+      font-weight: 400;
+      margin-right: 4px;
+    }
+  }
+
+  .name {
+    width: 100%;
+    font-family: v.$seriffont;
+    font-size: 1.35rem;
+    text-align: center;
+    font-weight: 600;
+    color: h.$cream-ivory;
+  }
+
+  .price {
+    width: 100%;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: h.$gold-bright;
+  }
+
+  .item-actions {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+}

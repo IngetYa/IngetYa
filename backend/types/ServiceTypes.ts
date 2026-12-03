@@ -101,6 +101,7 @@ export interface IRoom {
   userId: string
   type: ChatRoomType
   channelId: string
+  webhookId: string
   latestChatId: string
   updatedAt: Date
   expiresAt?: Date

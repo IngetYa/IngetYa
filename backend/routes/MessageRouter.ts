@@ -17,7 +17,7 @@ router.post("/send/:roomId", isUser, cooldown.user("live-chat", 1000), express.j
 router.post("/staff-send/:roomId", isStaff, cooldown.user("live-chat", 1000), express.json({ limit: "100KB" }), async (req: Request, res: Response) => {
   const { roomId } = req.params
 
-  const message = rep(await sendUserChatMessage(req.user!.id, roomId.toString(), req.body))
+  const message = rep(await sendUserChatMessage(req.user!.id, roomId.toString(), req.body, true))
 
   return res.status(message.status).json(message)
 })

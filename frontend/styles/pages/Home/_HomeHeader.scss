@@ -1,0 +1,168 @@
+@use "../../core/constants" as v;
+@use "./HomeTokens" as h;
+
+.site-header {
+  position: fixed;
+  z-index: 120;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$bigPadding;
+
+  width: min(1100px, calc(100% - 20px));
+  padding: v.$medPadding;
+  box-sizing: border-box;
+
+  background-color: h.$wine-crimson;
+
+  border-radius: h.$radius-pill;
+  box-shadow: 0 2px 8px -1px v.$black;
+
+  .logo {
+    flex-shrink: 0;
+    height: 30px;
+    margin-left: v.$smallPadding;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: v.$bigPadding;
+    a {
+      color: h.$rose-blush;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      &:hover,
+      &:focus-visible {
+        color: h.$gold-bright;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+
+    .get-started {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: v.$medPadding v.$bigPadding;
+      border-radius: h.$radius-pill;
+      color: h.$wine-velvet;
+      background-color: h.$gold-bright;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      &:hover {
+        background-color: h.$wine-merlot;
+        color: h.$gold-bright;
+      }
+    }
+
+    .menu-toggle {
+      padding: v.$medPadding v.$bigPadding;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      background: h.$wine-merlot;
+      border-radius: h.$radius-pill;
+      cursor: pointer;
+      .menu-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+        padding: 0;
+        span {
+          width: 17px;
+          height: 2px;
+          border-radius: 2px;
+          background: h.$gold-bright;
+          transform: translateY(-1px) rotate(0);
+          transition: transform 180ms ease;
+        }
+      }
+
+      .menu-text {
+        color: h.$gold-bright;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      &[aria-expanded="true"] {
+        .menu-icon {
+          span:first-child {
+            transform: translateY(2.5px) rotate(45deg);
+          }
+          span:last-child {
+            transform: translateY(-4.5px) rotate(-45deg);
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 666px) {
+    width: calc(100% - 20px);
+    top: 16px;
+    .nav-links {
+      display: none;
+
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      right: 0;
+
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+
+      padding: 10px;
+      background-color: h.$wine-crimson;
+
+      border-radius: 20px;
+      box-shadow: 0 2px 8px -1px v.$black;
+
+      &.is-open {
+        display: flex;
+      }
+
+      a {
+        padding: v.$medPadding v.$bigPadding;
+        border-radius: 10px;
+        &:hover {
+          background: h.$wine-merlot;
+          text-decoration: none;
+        }
+      }
+    }
+
+    .header-actions {
+      .menu-toggle {
+        display: flex;
+      }
+    }
+  }
+
+  @media (max-width: 380px) {
+    width: calc(100% - 10px);
+    padding-left: 16px;
+    .header-actions {
+      gap: 8px;
+      .get-started {
+        font-size: 13px;
+      }
+    }
+  }
+}

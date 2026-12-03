@@ -1,0 +1,22 @@
+@use "../../core/constants" as v;
+@use "./HomeTokens" as h;
+
+.live-chat-root {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 160;
+}
+
+.chat-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: h.$radius-pill;
+  background-color: h.$wine-rose;
+  color: h.$gold-bright;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px -1px v.$black;
+}

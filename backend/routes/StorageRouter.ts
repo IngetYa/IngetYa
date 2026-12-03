@@ -8,7 +8,7 @@ const router: Router = express.Router()
 
 router.use(isUser)
 
-router.post("/message-presign/:roomId", cooldown.user("live-chat", 1000), express.json({ limit: "100KB" }), async (req: Request, res: Response) => {
+router.post("/message-presign/:roomId", cooldown.user("file-presign", 1000), express.json({ limit: "100KB" }), async (req: Request, res: Response) => {
   const { roomId } = req.params
 
   const presigned = rep(await getPresignURL("messages", req.user!.id, roomId.toString(), req.body))

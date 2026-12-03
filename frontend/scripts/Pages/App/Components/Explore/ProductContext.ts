@@ -46,6 +46,7 @@ export class ProductContext {
 
     this.createElement()
     this.btnCloseListener()
+    this.btnChatListener()
     this.btnPreviewListener()
     this.btnBuyListener()
   }
@@ -128,10 +129,10 @@ export class ProductContext {
     this._rippleCaches.push(ripple)
   }
 
-  private btnPreviewListener(): void {
-    const btnPreview = futor(".btn-preview", this.el)
+  private btnChatListener(): void {
+    const btnChat = futor(".btn-chat", this.el)
 
-    const ripple = SetRipple(btnPreview, {
+    SetRipple(btnChat, {
       run: async () => {
         if (this.manager.busy) return
         if (this.locked) return
@@ -139,29 +140,45 @@ export class ProductContext {
         await this.close()
         this.explore.delContext(this._id)
 
-        window.open(this.product.previewUrl, "_blank")
+        this.manager.next({ path: `#explore/talk/${db.me.id}` })
       }
     })
+  }
 
-    this._rippleCaches.push(ripple)
+  private btnPreviewListener(): void {
+    const btnPreview = futor(".btn-preview", this.el)
+
+    this._rippleCaches.push(
+      SetRipple(btnPreview, {
+        run: async () => {
+          if (this.manager.busy) return
+          if (this.locked) return
+          if (this.explore.locked) return
+          await this.close()
+          this.explore.delContext(this._id)
+
+          window.open(this.product.previewUrl, "_blank")
+        }
+      })
+    )
   }
 
   private btnBuyListener(): void {
     const btnBuy = futor(".btn-buy", this.el)
 
-    const ripple = SetRipple(btnBuy, {
-      run: async () => {
-        if (this.manager.busy) return
-        if (this.locked) return
-        if (this.explore.locked) return
-        await this.close()
-        this.explore.delContext(this._id)
+    this._rippleCaches.push(
+      SetRipple(btnBuy, {
+        run: async () => {
+          if (this.manager.busy) return
+          if (this.locked) return
+          if (this.explore.locked) return
+          await this.close()
+          this.explore.delContext(this._id)
 
-        this.manager.next({ path: `#explore/buy/${this.product.id}` })
-      }
-    })
-
-    this._rippleCaches.push(ripple)
+          this.manager.next({ path: `#explore/buy/${this.product.id}` })
+        }
+      })
+    )
   }
 
   async close(): Promise<void> {

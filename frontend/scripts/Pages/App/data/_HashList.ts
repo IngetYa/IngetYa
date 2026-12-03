@@ -18,6 +18,10 @@ export const HashList: IHashItem[] = [
       {
         hash: "buy",
         childType: "id"
+      },
+      {
+        hash: "talk",
+        childType: "id"
       }
     ],
     isRoot: true

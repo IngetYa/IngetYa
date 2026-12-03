@@ -9,14 +9,14 @@ import { createRedirect, genUniq, toText } from "@/lib/gen"
 import { lang } from "@/core/languages"
 import { BubbleCard } from "./MessageCard"
 import type { IMessagePaginatedResult, IMessageUser } from "../../API/MessagesAPI"
-import type { IConvo } from "@/types/ServiceTypes"
 import { ChatInputAttachment } from "./ChatInputAttachment"
 import { selectFile } from "@/core/FilePicker"
 import { sendChatMessage } from "@/lib/ChatSender"
 import { Orders } from "../../Tabs/Orders"
+import { Explore } from "../../Tabs/Explore"
 
 export interface IChatPanelConfig {
-  parent: Chats | Orders
+  parent: Chats | Orders | Explore
   roomId: string
   roomName: string
   manager: StateManager
@@ -27,7 +27,7 @@ export class ChatPanel {
 
   private el!: HTMLDivElement
 
-  private parent: Chats | Orders
+  private parent: Chats | Orders | Explore
   private manager: StateManager
 
   private roomName: string

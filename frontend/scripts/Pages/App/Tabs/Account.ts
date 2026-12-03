@@ -65,7 +65,8 @@ export class Account implements IPrimary {
           <div class="f">
             <div class="i">
               <div class="cus-img">
-                <img src="/assets/icons/ingetya-text.svg" alt="Luna" width="200" />
+                <img src="/assets/logo/ingetya-glyph-gradient.webp" alt="Luna" width="60" />
+                <img src="/assets/logo/ingetya-inline-wine.webp" alt="Luna" width="200" />
               </div>
             </div>
           </div>

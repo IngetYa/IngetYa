@@ -18,6 +18,12 @@ export function getState(older: IStackHierarchy, newer: IStackHierarchy): STATEN
     }
 
     if (newSection === "buy") return STATENUM.FORWARD
+
+    if (oldSection === "talk") {
+      if (newSection === "talk") return STATENUM.REPLACE
+    }
+
+    if (newSection === "talk") return STATENUM.FORWARD
   }
 
   if (oldRoot === "orders") {

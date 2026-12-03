@@ -22,6 +22,10 @@ export interface IWebhookChannels {
   gate_visitors: string
   messaging_category: string
   help_category: string
+  role_visitor: string
+  role_reseller: string
+  role_staff: string
+  role_dev: string
 }
 
 export interface APIEmbed extends DiscordAPIEmbed {

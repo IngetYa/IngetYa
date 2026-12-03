@@ -119,6 +119,10 @@
     "id": "Lainnya",
     "en": "More"
   },
+  "chat_tab_consult": {
+    "id": "Konsultasi",
+    "en": "Consult"
+  },
   "chat_type_file": {
     "id": "File",
     "en": "File"

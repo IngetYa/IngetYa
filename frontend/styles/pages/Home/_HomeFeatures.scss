@@ -1,0 +1,124 @@
+@use "../../core/constants" as v;
+@use "./HomeTokens" as h;
+
+.features-section {
+  padding-block: 5.5rem;
+  background-color: h.$cream-ivory;
+  color: v.$text-primary;
+
+  .section-title {
+    color: h.$wine-burgundy;
+  }
+
+  .section-lead {
+    color: v.$text-secondary;
+  }
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+
+.feature-card {
+  padding: 1.9rem 1.65rem;
+  border-radius: h.$radius-md;
+  background-color: v.$card-bg;
+  border: 1px solid v.$card-border;
+
+  &:hover {
+    border-color: h.$wine-rose;
+  }
+
+  h3 {
+    font-family: v.$seriffont;
+    font-size: 1.22rem;
+    font-weight: 600;
+    color: h.$wine-burgundy;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 0.92rem;
+    color: v.$text-secondary;
+  }
+}
+
+.feature-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.15rem;
+  font-size: 1.15rem;
+  color: h.$cream-ivory;
+  background-color: h.$wine-rose;
+}
+
+.feats-section {
+  padding-block: 5rem;
+  background-color: v.$bg-secondary;
+  color: v.$text-primary;
+
+  .section-title {
+    color: h.$wine-burgundy;
+  }
+}
+
+.feat-list {
+  max-width: 960px;
+  margin-inline: auto;
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.35rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    border-radius: h.$radius-md;
+    background-color: v.$card-bg;
+    border: 1px solid v.$card-border;
+
+    &:hover {
+      border-color: h.$wine-rose;
+    }
+
+    @media (min-width: 768px) {
+      &:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-content: center;
+      }
+    }
+  }
+
+  .fa-li {
+    position: static;
+    width: 2.35rem;
+    height: 2.35rem;
+    flex-shrink: 0;
+    border-radius: h.$radius-sm;
+    display: grid;
+    place-items: center;
+    background-color: v.$primary-light;
+    color: h.$wine-rose;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .feat-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: h.$wine-burgundy;
+    line-height: 1.4;
+  }
+}

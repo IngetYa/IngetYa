@@ -1,13 +1,19 @@
 import cfg from "#cfg"
+import bot from "#core/bot"
 import { verifyFileExists } from "#core/s3"
 import { rUid } from "#lib/gen"
+import shared from "#lib/shared"
 import { PaginatedMessagesResult, PaginatedRoomsResult, paginateMessages, paginateRooms } from "#main/PaginateDoc"
+import { sockets } from "#main/Sockets"
+import { webhook } from "#main/webhook/webhook"
+import { zender } from "#main/Zender"
 import MessageModel from "#models/MessageModel"
 import OrderModel from "#models/OrderModel"
 import RoomModel from "#models/RoomModel"
 import UserModel from "#models/UserModel"
 import { IResTemp } from "#types/LibTypes"
-import { IConvo, IMessage } from "#types/ServiceTypes"
+import { ChatRoomType, IConvo, IMessage } from "#types/ServiceTypes"
+import { ChannelType, Colors, TextChannel, Webhook, WebhookMessageCreateOptions } from "discord.js"
 
 interface IMessageRaw {
   text?: string
@@ -15,7 +21,7 @@ interface IMessageRaw {
   fileKey?: string
 }
 
-export async function sendUserChatMessage(uid: string, roomId: string, s: IMessageRaw): Promise<IResTemp> {
+export async function sendUserChatMessage(uid: string, roomId: string, s: IMessageRaw, isStaff?: boolean): Promise<IResTemp> {
   if (!s) return { status: 400 }
   if (!s.tempId || (!s.text && !s.fileKey)) return { status: 400 }
   if (s.text && typeof s.text !== "string") return { status: 400 }
@@ -63,9 +69,118 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     chatData.fileName = filename
   }
 
-  await RoomModel.updateOne({ id: roomId }, { latestChatId: chatId, updatedAt: new Date() })
+  const orderExists = await OrderModel.exists({ id: roomId })
 
-  await MessageModel.create(chatData)
+  if (!orderExists) {
+    if (!isStaff && roomId !== uid) return { status: 404 }
+
+    const userExists = await UserModel.exists({ id: roomId })
+    if (!userExists) return { status: 404 }
+  }
+
+  const roomType: ChatRoomType = orderExists ? "order" : "support"
+
+  const now = new Date()
+
+  const discordParentChannelId = shared.webhookChannel.messaging_category
+
+  const guild = bot.guilds.cache.get(shared.discord.guild)!
+
+  let room = await RoomModel.findOne({ id: roomId }).lean()
+  let channelId = room?.channelId || "none"
+  let webhookId = room?.webhookId || "none"
+  let dchannel: TextChannel | undefined
+  let dwebhook: Webhook | undefined
+
+  if (room) {
+    dchannel = guild.channels.cache.get(room.channelId)! as TextChannel
+
+    const webhooks = await dchannel.fetchWebhooks()
+    const oldWebhook = webhooks.find((k) => k.id === room!.webhookId)
+
+    if (oldWebhook) {
+      dwebhook = oldWebhook
+    } else {
+      dwebhook = await dchannel.createWebhook({ name: `${orderExists ? "Order" : "Support"} ${roomId}` })
+    }
+
+    await RoomModel.updateOne({ id: roomId }, { $set: { latestChatId: chatId, updatedAt: now } })
+  } else {
+    if (guild && bot.ws.status === 0) {
+      const channelCreated = await guild.channels.create({
+        name: `${roomType}-${roomId}`,
+        type: ChannelType.GuildText,
+        parent: discordParentChannelId,
+        permissionOverwrites: [
+          {
+            id: shared.webhookChannel.role_staff,
+            allow: ["ViewChannel", "ReadMessageHistory"],
+            deny: ["SendMessages"]
+          }
+        ]
+      })
+
+      dchannel = channelCreated
+
+      const webhookCreated = await dchannel.createWebhook({ name: `${orderExists ? "Order" : "Support"} ${roomId}` })
+
+      dwebhook = webhookCreated
+
+      webhookId = dwebhook.id
+      channelId = dchannel.id
+    }
+
+    const createdRoom = await RoomModel.create({
+      id: roomId,
+      userId: uid,
+      channelId,
+      webhookId,
+      type: roomType,
+      latestChatId: chatId,
+      updatedAt: now
+    })
+    room = createdRoom.toObject()
+  }
+
+  const createdMessage = await MessageModel.create(chatData)
+
+  if (dwebhook) {
+    const webhookData: WebhookMessageCreateOptions = {
+      username: `${isStaff ? "Staff" : "User"} ${uid}`,
+      content: text || "-"
+    }
+
+    const fileUrl = chatData.fileUrl
+
+    if (fileUrl) {
+      webhookData.files = [fileUrl]
+    }
+
+    dwebhook.send(webhookData)
+  }
+
+  // if (channelId !== "none") {
+  //   webhook(channelId, {
+  //     author: { name: uid },
+  //     description: text || (filename ? `File: ${filename}` : "-"),
+  //     color: Colors.Blurple,
+  //     ts: true
+  //   })
+  // }
+
+  const supportIds = sockets.getUserIds("support")
+  const recipients = new Set<string>([room.userId, ...supportIds])
+
+  const socketPayload = {
+    tempId: s.tempId,
+    roomId,
+    roomType: room.type,
+    message: createdMessage.toObject()
+  }
+
+  for (const targetId of recipients) {
+    zender(uid, targetId, "chat_message", socketPayload)
+  }
 
   return { status: 200 }
 }

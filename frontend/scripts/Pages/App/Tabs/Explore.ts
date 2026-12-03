@@ -12,6 +12,8 @@ import { TagCard } from "../Components/Explore/TagCard"
 import { ProductContext } from "../Components/Explore/ProductContext"
 import { Cart } from "../Components/Explore/Cart"
 import { genStringId } from "@/lib/gen"
+import { ChatPanel } from "../Components/Chats/ChatPanel"
+import { type IRippleReturn } from "@/lib/Ripple"
 
 function loadingCard(): HTMLDivElement {
   const item = kel("div", "item")
@@ -44,6 +46,9 @@ export class Explore implements IPrimary {
   private contexts: ProductContext[] = []
 
   private cart?: Cart
+  private ChatPanel?: ChatPanel
+
+  private _rippleCaches: IRippleReturn[] = []
 
   constructor(config: IPrimaryConfig) {
     this.king = config?.king
@@ -156,9 +161,19 @@ export class Explore implements IPrimary {
       await this.cart.destroy()
     }
 
+    if (this.ChatPanel) {
+      this.king.tabs.hide(false)
+      this.hide(false)
+      await this.ChatPanel.destroy()
+    }
+
     if (!section) return
 
-    if (section === "buy") {
+    if (section === "talk") {
+      if (!sub || sub !== db.me.id) return
+
+      await this.startChatPanel(sub)
+    } else if (section === "buy") {
       if (!sub) return
 
       await this.startCart(sub)
@@ -187,6 +202,25 @@ export class Explore implements IPrimary {
 
   setCart(cart?: Cart) {
     this.cart = cart
+  }
+
+  private async startChatPanel(sub: string): Promise<void> {
+    this.hide()
+    this.king.tabs.hide()
+
+    const roomName = lang("chat_tab_consult")
+
+    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName })
+
+    this.setChatPanel(chatPanel)
+
+    eroot().append(chatPanel.html)
+
+    await waittime()
+  }
+
+  setChatPanel(chatPanel?: ChatPanel) {
+    this.ChatPanel = chatPanel
   }
 
   async startContext(sub: string, e: PointerEvent): Promise<void> {
@@ -265,6 +299,9 @@ export class Explore implements IPrimary {
   }
 
   async destroy(anim?: string): Promise<void> {
+    this._rippleCaches.forEach((ripple) => ripple.stopListener())
+    this._rippleCaches.splice(0, this._rippleCaches.length)
+
     if (anim) {
       this.el.classList.add(anim)
       await waittime()
