@@ -4,27 +4,50 @@ import "webfont-awesome-pro/css/solid.css"
 import "webfont-awesome-pro/css/jelly-duo-regular.css"
 import "webfont-awesome-pro/css/duotone-regular.css"
 import "@/scss/home.scss"
+import { qutor } from "./core/kel"
+
+const appRoot = document.body
 
 const menuToggle = document.getElementById("menuToggle")!
+const navScrolls = document.querySelectorAll<HTMLAnchorElement>(".btn-nav")
 const navLinks = document.getElementById("navLinks")!
 
-menuToggle.addEventListener("click", () => {
+function scrollSection(btn: HTMLAnchorElement): void {
+  const sectHash = btn.getAttribute("href") || ""
+  const sectId = sectHash.replace("#", "")
+
+  const sect = qutor(`#${sectId}`, appRoot)
+
+  if (sect) sect.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" })
+}
+
+function navOnPageScroll(btn: HTMLAnchorElement): void {
+  btn.onclick = (e) => {
+    navLinks.classList.remove("is-open")
+    menuToggle.setAttribute("aria-expanded", "false")
+
+    if (!btn.classList.contains("nav-scroll")) return
+
+    e.preventDefault()
+
+    scrollSection(btn)
+  }
+}
+
+navScrolls.forEach((btn) => navOnPageScroll(btn))
+
+menuToggle.onclick = () => {
   const isOpen = navLinks.classList.toggle("is-open")
 
   menuToggle.setAttribute("aria-expanded", String(isOpen))
-})
-
-navLinks.addEventListener("click", (event) => {
-  // @ts-expect-error masih malas
-  if (event.target.closest("a")) {
-    navLinks.classList.remove("is-open")
-    menuToggle.setAttribute("aria-expanded", "false")
-  }
-})
+}
 
 document.addEventListener("click", (event) => {
-  // @ts-expect-error masih malas
-  if (!event.target.closest(".site-header")) {
+  const target = event.target
+
+  if (target instanceof Element === false) return
+
+  if (!target.closest(".site-header")) {
     navLinks.classList.remove("is-open")
     menuToggle.setAttribute("aria-expanded", "false")
   }
@@ -37,6 +60,19 @@ document.addEventListener("keydown", (event) => {
     menuToggle.focus()
   }
 })
+
+function setScrollables(): void {
+  const scrollables = appRoot.querySelectorAll<HTMLAnchorElement>(".x-scroll")
+
+  scrollables.forEach((a) => {
+    a.onclick = (e) => {
+      e.preventDefault()
+      scrollSection(a)
+    }
+  })
+}
+
+setScrollables()
 
 function initCatalogFilters(): void {
   const filterButtons = document.querySelectorAll<HTMLButtonElement>(".filter-chip[data-filter]")

@@ -20,6 +20,7 @@ html {
   scrollbar-width: thin;
   font-family: v.$sansfont;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -54,6 +55,15 @@ button {
   cursor: pointer;
   background: none;
   border: none;
+}
+
+a,
+button,
+input,
+textarea,
+select,
+.btn {
+  outline: none;
 }
 
 ul,

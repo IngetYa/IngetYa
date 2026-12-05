@@ -41,6 +41,10 @@
   border: 1px solid v.$card-border;
   overflow: hidden;
 
+  background-image: url("./abstracts/nature-seamless.webp");
+  background-position: bottom center;
+  background-repeat: repeat;
+
   &[open] {
     border-color: h.$wine-rose;
   }

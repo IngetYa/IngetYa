@@ -3,8 +3,18 @@
 
 .features-section {
   padding-block: 5.5rem;
-  background-color: h.$cream-ivory;
   color: v.$text-primary;
+  background-color: h.$cream-ivory;
+
+  background:
+    linear-gradient(#00000012 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, #00000012 1px, transparent 1px) 0 0 / 28px 100%,
+    radial-gradient(at 0% 0%, #e2cecc 0%, transparent 60%),
+    radial-gradient(at 100% 0%, #dad1c4 0%, transparent 60%),
+    radial-gradient(at 100% 100%, #d3bcc5 0%, transparent 65%),
+    radial-gradient(at 0% 100%, #bdb5d4 0%, transparent 55%),
+    radial-gradient(at 50% 45%, #e6d2bd 0%, transparent 45%),
+    v.$bg-primary;
 
   .section-title {
     color: h.$wine-burgundy;
@@ -26,6 +36,10 @@
   border-radius: h.$radius-md;
   background-color: v.$card-bg;
   border: 1px solid v.$card-border;
+  background-image: url("./abstracts/moon-seamless.webp");
+  background-position: center center;
+  background-repeat: repeat;
+  box-shadow: v.$glass-shadow, v.$glass-inset;
 
   &:hover {
     border-color: h.$wine-rose;
@@ -62,6 +76,16 @@
   background-color: v.$bg-secondary;
   color: v.$text-primary;
 
+  background:
+    linear-gradient(#00000012 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, #00000012 1px, transparent 1px) 0 0 / 28px 100%,
+    radial-gradient(at 0% 0%, #e2cecc 0%, transparent 60%),
+    radial-gradient(at 100% 0%, #dad1c4 0%, transparent 60%),
+    radial-gradient(at 100% 100%, #d3bcc5 0%, transparent 65%),
+    radial-gradient(at 0% 100%, #bdb5d4 0%, transparent 55%),
+    radial-gradient(at 50% 45%, #e6d2bd 0%, transparent 45%),
+    v.$bg-primary;
+
   .section-title {
     color: h.$wine-burgundy;
   }
@@ -88,6 +112,12 @@
     border-radius: h.$radius-md;
     background-color: v.$card-bg;
     border: 1px solid v.$card-border;
+
+    background-image: url("./abstracts/moon-seamless.webp");
+    background-position: center center;
+    background-repeat: repeat;
+    background-size: 50%;
+    box-shadow: v.$glass-shadow, v.$glass-inset;
 
     &:hover {
       border-color: h.$wine-rose;

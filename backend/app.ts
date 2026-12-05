@@ -126,22 +126,15 @@ app.use("/", (req: Request, res: Response) => {
     return res.status(404).json({ ok: false, status: 404, code: "not_found", error: "Not Found" })
   }
 
-  return res.status(404).json({
-    ok: false,
+  return res.render("error", {
     status: 404,
-    code: "not_found",
-    error: "Not Found"
+    title: "Waduh, halamannya ga ketemu.",
+    text: "Sepertinya halaman ini udah hilang atau lagi nyasar deh."
   })
-
-  // ini ntar pake EJS
-  // return res.render("error", {
-  //   status: 404,
-  //   title: "Sorry, this page isn't available.",
-  //   text: "Looks like this page is missing."
-  // })
 })
 
 app.use((err: IAny, req: Request, res: Response, next: NextFunction) => {
+  console.log(err)
   // khawatir server ngang-ngong, kadang jadi goblok.
   // kalo error-nya modelan exception, sering header client
   // kekirim duluan. terpaksa lempar terus ke endpoint selanjutnya
@@ -175,30 +168,18 @@ app.use((err: IAny, req: Request, res: Response, next: NextFunction) => {
   }
 
   if (err.type === "entity.too.large") {
-    return res.status(413).json({
-      ok: false,
+    return res.render("error", {
       status: 413,
-      code: "entity_too_large"
+      title: "Data yang diminta terlalu besar.",
+      text: "Sorry ya, IngetYa belum bisa ngasih data yang kamu minta."
     })
-
-    // return res.render("error", {
-    //   status: 413,
-    //   title: "Your data exceeded the request size limit.",
-    //   text: "We're sorry, but we are unable to process your request at this time."
-    // })
   }
 
-  return res.status(500).json({
-    ok: false,
-    status: 500,
-    code: "internal_server_error"
+  return res.render("error", {
+    code: 500,
+    title: "Internal Server Error.",
+    text: "Server IngetYa lagi ngadepin masalah yang tiba-tiba dateng."
   })
-
-  // return res.render("error", {
-  //   code: 500,
-  //   title: "Internal Server Error.",
-  //   text: "Our server is currently experiencing an unexpected issue."
-  // })
 })
 
 export { app }

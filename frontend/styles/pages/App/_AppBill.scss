@@ -23,7 +23,7 @@
             padding: v.$medPadding;
             border-radius: 10px;
             background-color: v.$bg-primary;
-            background-image: url("./abstracts/moon-seamless.svg");
+            background-image: url("./abstracts/moon-seamless.webp");
             background-position: center center;
             background-repeat: repeat;
             background-size: 50%;
@@ -110,10 +110,9 @@
             .PaymentDetail {
               padding: 0;
               .PaymentHelp {
-                background-image: url("./abstracts/nature-seamless.svg");
                 background-position: center center;
                 background-repeat: repeat;
-                // background-color: v.$header-bg;
+                background-image: url("./abstracts/nature-seamless.webp");
                 box-shadow: v.$glass-shadow, v.$glass-inset;
                 border: 1px solid v.$card-bg;
                 border-radius: 10px;

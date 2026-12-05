@@ -214,13 +214,13 @@
   &--rsvp {
     top: 14%;
     left: -1.6rem;
-    animation: float-slow 5.5s ease-in-out infinite;
+    animation: float-slow 3.5s ease-in-out infinite;
   }
 
   &--music {
     bottom: 12%;
     right: -1.4rem;
-    animation: float-slow 6.5s ease-in-out infinite reverse;
+    animation: float-slow 4.5s ease-in-out infinite reverse;
   }
 
   // @media (max-width: 480px) {
@@ -234,6 +234,6 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-10px);
   }
 }

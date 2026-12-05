@@ -4,6 +4,7 @@
 .catalog-section {
   padding-block: 5.5rem;
   background-color: h.$wine-merlot;
+  // background: radial-gradient(circle at 80% 10%, rgba(h.$wine-crimson, 0.25), transparent 45%), linear-gradient(180deg, h.$wine-velvet 0%, h.$wine-obsidian 100%);
   color: h.$cream-ivory;
 }
 
@@ -33,21 +34,23 @@
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.75rem;
 }
 
 .explore-item {
   position: relative;
-  background-color: rgba(h.$wine-velvet, 0.6);
-  border: 1px solid h.$wine-merlot;
+  // background-color: rgba(h.$wine-velvet, 0.6);
+  // border: 1px solid h.$wine-merlot;
+
+  background: rgba(h.$wine-deep, 0.78);
   color: h.$cream-ivory;
-  border: 1px solid h.$wine-merlot;
+  border: 1px solid rgba(h.$gold-bright, 0.16);
   border-radius: 12px;
   padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: v.$smallPadding;
 
   &.is-hidden {
     display: none;
@@ -97,8 +100,7 @@
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 0.25rem;
+    gap: v.$medPadding;
   }
 
   .tag {
@@ -123,19 +125,23 @@
     color: h.$cream-ivory;
   }
 
-  .price {
-    width: 100%;
-    text-align: center;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: h.$gold-bright;
-  }
-
-  .item-actions {
-    margin-top: auto;
-    padding-top: 0.65rem;
+  .item-footer {
     display: flex;
-    justify-content: center;
-    gap: 0.6rem;
+    justify-content: space-between;
+    align-items: end;
+    gap: v.$medPadding;
+    padding-top: v.$medPadding;
+    border-top: 1px solid rgba(v.$white, 0.08);
+
+    .price {
+      font-weight: 600;
+      color: h.$gold-bright;
+    }
+
+    .item-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+    }
   }
 }

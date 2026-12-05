@@ -1,5 +1,6 @@
 const publicEntries = {
   app: "./frontend/scripts/app.ts",
+  error: "./frontend/scripts/error.ts",
   home: "./frontend/scripts/home.ts",
   portal: "./frontend/scripts/portal.ts",
   staff: "./frontend/scripts/staff.ts"
