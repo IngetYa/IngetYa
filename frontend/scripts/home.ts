@@ -4,7 +4,8 @@ import "webfont-awesome-pro/css/solid.css"
 import "webfont-awesome-pro/css/jelly-duo-regular.css"
 import "webfont-awesome-pro/css/duotone-regular.css"
 import "@/scss/home.scss"
-import { qutor } from "./core/kel"
+import { futor, qutor } from "./core/kel"
+import { HomeCatalog } from "./Pages/Home/Catalog"
 
 const appRoot = document.body
 
@@ -98,6 +99,16 @@ function initCatalogFilters(): void {
   })
 }
 
+function startCatalog(): void {
+  const listField = futor(".catalog-grid", appRoot, "div")
+  const filterField = futor(".catalog-filters", appRoot, "div")
+
+  const catalog = new HomeCatalog({ listField, filterField })
+  catalog.init()
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initCatalogFilters()
+
+  startCatalog()
 })

@@ -1,3 +1,4 @@
+import priceDetail from "#data/PriceDetail.json"
 import ProductModel from "#models/ProductModel"
 import { IResTemp } from "#types/LibTypes"
 import { IUserTemp } from "#types/UserTypes"
@@ -22,4 +23,10 @@ export async function getExploreDetail(): Promise<IResTemp> {
   const products = await ProductModel.find({ isActive: true }).lean()
 
   return { status: 200, data: products }
+}
+
+export async function getPublicProducts(): Promise<IResTemp> {
+  const products = await ProductModel.find({ isActive: true }).lean()
+
+  return { status: 200, data: { products, price: priceDetail } }
 }
