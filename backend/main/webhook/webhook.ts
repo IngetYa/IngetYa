@@ -24,7 +24,6 @@ async function processWebhook({ channelKey, message, onSent }: QueueItem): Promi
   try {
     // in case mode dev atau bot offline
     if (bot.ws.status !== 0) {
-      logger.info("[WEBHOOK] Bot (app) is not started")
       return onSent?.()
     }
 

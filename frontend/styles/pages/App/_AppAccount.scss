@@ -17,6 +17,83 @@
               align-items: center;
               gap: v.$medPadding;
             }
+            .account-providers {
+              display: flex;
+              flex-direction: column;
+              gap: v.$smallPadding;
+              .provider-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: v.$medPadding;
+                padding: v.$medPadding;
+                border-radius: 10px;
+                background-color: v.$item-card-bg;
+                border: 1px solid v.$card-border;
+                box-shadow: v.$glass-shadow, v.$glass-inset;
+                .provider-info {
+                  display: flex;
+                  align-items: center;
+                  gap: v.$medPadding;
+                  min-width: 0;
+                  flex-grow: 1;
+                  .provider-icon-wrap {
+                    flex-shrink: 0;
+                    width: 28px;
+                    height: 28px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    font-size: 1.15rem;
+                    color: v.$primary;
+                    .provider-icon {
+                      width: 22px;
+                      height: 22px;
+                      object-fit: contain;
+                    }
+                  }
+                  .provider-meta {
+                    min-width: 0;
+                    .provider-name {
+                      font-size: 0.85rem;
+                      font-weight: 600;
+                      color: v.$text-primary;
+                    }
+                    .provider-detail {
+                      font-size: 0.75rem;
+                      color: v.$text-secondary;
+                      white-space: nowrap;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                    }
+                  }
+                }
+                .provider-action {
+                  flex-shrink: 0;
+                  .provider-status {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: v.$sgreen;
+                  }
+                  .btn-link-provider {
+                    position: relative;
+                    overflow: hidden;
+                    padding: v.$smallPadding v.$medPadding;
+                    border-radius: 8px;
+                    background-color: v.$btn-primary-bg;
+                    color: v.$btn-primary-text;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                  }
+                }
+              }
+            }
           }
         }
         .s {
@@ -34,6 +111,178 @@
               flex-grow: 0;
             }
           }
+        }
+      }
+    }
+  }
+}
+
+.PortalLogin.EmailLinkModal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(v.$black, 0.45);
+  .PortalForms {
+    width: 100%;
+    max-width: 700px;
+    padding: v.$bigPadding;
+    animation: modal_in 0.2s;
+    .PortalEmail {
+      display: block;
+      width: 100%;
+      padding: v.$bigPadding;
+      background-color: v.$card-bg;
+      border: 1px solid v.$card-border;
+      box-shadow: v.$glass-shadow, v.$glass-inset;
+      border-radius: 14px;
+      .f {
+        display: block;
+        width: 100%;
+        margin-bottom: v.$medPadding;
+        &.link-form-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: v.$medPadding;
+          .btn-close {
+            font-size: 1.2rem;
+            color: v.$text-secondary;
+          }
+        }
+        .title-title {
+          font-size: 1.1rem;
+          font-weight: 700;
+        }
+        .sm {
+          line-height: 1.5;
+          font-size: 0.7rem;
+          font-style: italic;
+          text-align: justify;
+          text-align-last: left;
+        }
+        label {
+          display: block;
+          line-height: 1.5;
+        }
+        input {
+          line-height: 1.5;
+        }
+        .inp {
+          display: flex;
+          justify-content: start;
+          align-items: center;
+          gap: 0;
+          border: 1px solid v.$input-border;
+          border-radius: 5px;
+          background-color: v.$item-card-bg;
+          box-shadow: v.$glass-shadow, v.$glass-inset;
+          .inp-icon {
+            padding-left: v.$medPadding;
+          }
+          input {
+            background-color: #00000000;
+            width: fit-content;
+            min-width: 0;
+            flex-grow: 1;
+            padding: v.$medPadding;
+            color: v.$text-primary;
+            &.otp {
+              letter-spacing: 5px;
+            }
+            &::placeholder {
+              color: v.$input-placeholder;
+            }
+          }
+          &:has(:focus) {
+            border-color: v.$input-border-focus;
+          }
+        }
+        &.form-btn-actions {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: v.$medPadding;
+          .btn {
+            flex: auto;
+            text-align: center;
+            display: block;
+            padding: v.$medPadding;
+            font-weight: 600;
+            border-radius: 5px;
+            &.btn-login {
+              flex-shrink: 0;
+              flex-grow: 1;
+              background-color: v.$btn-primary-bg;
+              color: v.$btn-primary-text;
+              font-weight: 500;
+              &:hover {
+                background-color: v.$btn-primary-hover;
+                transform: translateY(-1px);
+              }
+            }
+            &.btn-back {
+              flex-grow: 0;
+              background-color: v.$search-inp-bg;
+              color: v.$btn-secondary-text;
+              border: 1px solid v.$btn-secondary-border;
+              font-weight: 500;
+            }
+          }
+        }
+        &.turnstile-field {
+          margin-top: calc(v.$medPadding + 3px);
+          .card-turnstile {
+            > div > div {
+              box-shadow: 0 0 5px v.$primary-dark;
+              background-color: #f8f8f8;
+              padding: 0;
+              margin: 0;
+              gap: 0;
+              border-radius: 10px;
+              overflow: hidden;
+              opacity: 0.7;
+              &::after {
+                content: "IngetYa";
+                display: block;
+                width: 100%;
+                height: fit-content;
+                font-size: 0.6rem;
+                padding-left: v.$smallPadding;
+                padding-right: v.$smallPadding;
+                padding-bottom: v.$smallPadding;
+                padding-top: 0;
+                margin-top: -5px;
+                color: v.$primary-dark;
+              }
+            }
+            &.no-turnstile {
+              width: 100%;
+              margin-bottom: calc(v.$bigPadding + 3px);
+              display: flex;
+              justify-content: start;
+              align-items: center;
+              gap: v.$medPadding;
+              span.icon {
+                flex-shrink: 0;
+                font-size: 1.4rem;
+                color: v.$text-secondary;
+              }
+              span.text {
+                color: v.$text-secondary;
+                flex-grow: 1;
+                font-size: 0.9rem;
+              }
+            }
+          }
+        }
+        &:last-child {
+          margin-bottom: 0;
         }
       }
     }

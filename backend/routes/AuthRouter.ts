@@ -1,6 +1,6 @@
 import express, { NextFunction, Request, Response, Router } from "express"
 import { genhex, parseBase64, rep, toBase64 } from "#lib/gen"
-import { authHex, authLogin, authVerify, getMe, processThirdParty } from "#controllers/AuthController"
+import { authHex, authLogin, authVerify, getMe, processLinkedThirdParty, processThirdParty, unlinkAccount } from "#controllers/AuthController"
 import { IUser, IUserSession, UserProvider } from "#types/UserTypes"
 import { isUser } from "#core/middlewares"
 import { cooldown } from "#core/cooldown"
@@ -98,7 +98,31 @@ router.get("/:provider/redirect", async (req: Request, res: Response, next: Next
     return res.redirect(`/portal?${queryString}`)
   }
 
-  const verifyUser = rep(await processThirdParty(user.data, provider))
+  if (user.trustedState) {
+    Object.assign(userState, user.trustedState ? parseBase64(user.trustedState) : {})
+  }
+
+  const isLink = userState.link?.toString() === "1"
+
+  let userId: string | null = null
+
+  if (isLink) {
+    const queryString = new URLSearchParams(userState).toString()
+
+    const redirectURL = "/luna?" + queryString
+
+    if (!userState.user) return res.redirect(redirectURL)
+
+    const userKey = userState.user.toString().split(".")
+
+    if (!temp[userKey[0]] || temp[userKey[0]] !== userKey[1]) {
+      return res.redirect(redirectURL)
+    }
+
+    userId = userKey[0]
+  }
+
+  const verifyUser = rep(isLink ? await processLinkedThirdParty(user.data, user.provider, userId!) : await processThirdParty(user.data, provider))
 
   if (!verifyUser.ok || verifyUser.status !== 200) {
     userState.error = "auth_failed"
@@ -106,6 +130,14 @@ router.get("/:provider/redirect", async (req: Request, res: Response, next: Next
     const queryString = new URLSearchParams(userState).toString()
 
     return res.redirect(`/portal?${queryString}`)
+  }
+
+  if (isLink) {
+    const queryString = new URLSearchParams(userState).toString()
+
+    const redirectURL = "/portal?" + queryString
+
+    return res.redirect(redirectURL)
   }
 
   const userData = verifyUser.data.user as IUser
@@ -122,10 +154,22 @@ router.get("/:provider/redirect", async (req: Request, res: Response, next: Next
   return res.redirect(redirectURL)
 })
 
+router.post("/:provider/unlink", isUser, async (req: Request, res: Response) => {
+  const { provider } = req.params
+
+  if (!isProviderValid(provider.toString(), true)) {
+    return res.status(400).json({ status: 400, msg: "Akun yang akan diunlink gak valid" })
+  }
+
+  const account = rep(await unlinkAccount(req.user!.id, provider.toString() as UserProvider))
+
+  return res.status(account.status).json(account)
+})
+
 router.get("/:provider", (req: Request, res: Response, next: NextFunction) => {
   const { provider } = req.params
 
-  if (!isProviderValid(provider.toString())) return next()
+  if (!isProviderValid(provider.toString(), true)) return next()
 
   const states = JSON.parse(JSON.stringify(req.query || {}))
 
@@ -137,7 +181,7 @@ router.get("/:provider", (req: Request, res: Response, next: NextFunction) => {
     if (req.query.overwrite?.toString() === "1") {
       const queryString = new URLSearchParams(states)
 
-      return res.redirect(`/luna/authorize?${queryString}`)
+      return res.redirect(`/portal?${queryString}`)
     }
 
     if (states.errorParse) states.errorMsg = "Gagal parsing data user"

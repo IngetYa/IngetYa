@@ -3,9 +3,11 @@ export type UserProvider = "ingetya" | "whatsapp" | "google" | "luna"
 export interface IExternalUser {
   ok: true
   id: string
+  ids?: string[]
   name: string
   email?: string
   phoneNumber?: string
+  lid?: string
 }
 
 export interface IUserSession {
@@ -23,6 +25,7 @@ export interface IUserData {
   externalId: string
   email?: string
   phoneNumber?: string
+  lid?: string
   name?: string
   provider: UserProvider
   linkedAt: number
@@ -34,6 +37,7 @@ export interface IUser {
   id: string
   email?: string
   phoneNumber?: string
+  lid?: string
   name: string
   nextName?: number
   data: IUserData[]

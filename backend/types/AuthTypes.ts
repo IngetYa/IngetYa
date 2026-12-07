@@ -11,10 +11,12 @@ export interface IAuth {
 }
 
 export interface IAuthWA {
-  phoneNumber: string
+  phoneNumber?: string
+  lid?: string
   name: string
   code: string
   expiry: number
+  state: string
   deleting?: boolean
   link?: boolean
   rate: number

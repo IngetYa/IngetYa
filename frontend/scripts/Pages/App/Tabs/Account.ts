@@ -12,6 +12,7 @@ import { Colors } from "@/core/Colors"
 import { copyToClipboard } from "@/core/navigators"
 import { doTell } from "@/lib/tell"
 import xhr from "@/lib/xhr"
+import { LinkedAccounts } from "../Components/Account/LinkedAccounts"
 
 export class Account implements IPrimary {
   private el!: HTMLDivElement
@@ -27,12 +28,21 @@ export class Account implements IPrimary {
 
   private _rippleCaches: IRippleReturn[] = []
 
+  private linkedAccounts!: LinkedAccounts
+
   constructor(config: IPrimaryConfig) {
     this.king = config?.king
     this.manager = config.manager
     this.anim = config?.anim
 
     this.createElement()
+    this.linkedAccounts = new LinkedAccounts({
+      container: futor(".account-providers", this.el),
+      isBusy: () => this.locked || this.manager.busy,
+      setLocked: (locked) => {
+        this.locked = locked
+      }
+    })
     this.writeData()
     this.changeLangListener()
     this.copyIdListener()
@@ -118,6 +128,13 @@ export class Account implements IPrimary {
           </div>
 
           <div class="f">
+            <div class="i">
+              <label class="label-account-providers">Linked Accounts</label>
+              <div class="account-providers"></div>
+            </div>
+          </div>
+
+          <div class="f">
             <div class="s">
               <div class="btn btn-delete-object btn-logout">
                 <i class="fadr fa-right-from-bracket"></i> <span>LOGOUT</span>
@@ -161,10 +178,17 @@ export class Account implements IPrimary {
     inpId.value = db.me.id
 
     const inpLuna = futor("#account-luna", this.el, "input")
-    inpLuna.value = db.me.luna
+    const lunaData = db.me.data?.find((d) => d.provider === "luna")
+    inpLuna.value = lunaData?.externalId || db.me.luna || "-"
 
     const inpName = futor("#account-name", this.el, "input")
     inpName.value = db.me.name
+
+    this.renderProviders()
+  }
+
+  private renderProviders(): void {
+    this.linkedAccounts.render()
   }
 
   updateString(): void {
@@ -179,6 +203,11 @@ export class Account implements IPrimary {
 
     const labelName = futor(".label-account-name", this.el)
     labelName.innerHTML = lang("label_me_name")
+
+    const labelProviders = futor(".label-account-providers", this.el)
+    labelProviders.innerHTML = lang("label_me_providers")
+
+    this.renderProviders()
 
     const btnLogout = futor(".btn-logout", this.el)
     btnLogout.innerHTML = `<i class="fadr fa-right-from-bracket"></i> ${lang("btn_me_logout")}`
@@ -233,8 +262,13 @@ export class Account implements IPrimary {
         if (this.manager.busy) return
         this.locked = true
 
-        const copied = await copyToClipboard(db.me.luna)
-        if (copied) doTell(db.me.luna, "jelly-duo regular clipboard")
+        const lunaId = db.me.data?.find((d) => d.provider === "luna")?.externalId || db.me.luna || ""
+        if (!lunaId) {
+          this.locked = false
+          return
+        }
+        const copied = await copyToClipboard(lunaId)
+        if (copied) doTell(lunaId, "jelly-duo regular clipboard")
 
         this.locked = false
       }
@@ -317,6 +351,7 @@ export class Account implements IPrimary {
   }
 
   async destroy(anim?: string): Promise<void> {
+    this.linkedAccounts.destroy()
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
 

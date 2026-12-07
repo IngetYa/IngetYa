@@ -113,7 +113,7 @@ export async function authLogin(uid?: string, s?: IAny, query?: IAny): Promise<I
   return { status: 200, code: "OK", data: { email, step: 2 } }
 }
 
-export async function authVerify(uid: string | undefined, s: IAny, q?: IAny): Promise<IResTemp> {
+export async function authVerify(uid: string | undefined, s: IAny, query?: IAny): Promise<IResTemp> {
   if (!s) return { status: 403, code: "turnstile_failed" }
 
   if (isProd) {
@@ -169,6 +169,8 @@ export async function authVerify(uid: string | undefined, s: IAny, q?: IAny): Pr
   if (existingAuth.otp.expiry < Date.now()) {
     return { status: 404, code: "auth_otp_expired", data: { restart: 1 } }
   }
+
+  const q = query?.i ? parseBase64(query.i) : null
 
   if (uid && q?.link?.toString()) return processLinkedUser(uid, email)
 
@@ -268,6 +270,7 @@ export async function processLinkedUser(uid: string, email: string): Promise<IRe
   }
 
   user.data.push(newProviderData)
+  user.email = email
   await user.save()
 
   Auth.delete({ email })
@@ -287,11 +290,17 @@ export async function processLinkedUser(uid: string, email: string): Promise<IRe
 }
 
 export async function processThirdParty(usr: IExternalUser, provider: UserProvider): Promise<IResTemp> {
+  const ids = Array.from(new Set([usr.id, ...(usr.ids || [])].filter(Boolean)))
+
+  const matchOr: Record<string, unknown>[] = [{ externalId: { $in: ids } }]
+  if (usr.phoneNumber) matchOr.push({ phoneNumber: usr.phoneNumber })
+  if (usr.lid) matchOr.push({ lid: usr.lid })
+
   const existingUser = await UserModel.findOne({
     data: {
       $elemMatch: {
-        externalId: usr.id,
-        provider: provider
+        provider: provider,
+        $or: matchOr
       }
     }
   })
@@ -299,12 +308,19 @@ export async function processThirdParty(usr: IExternalUser, provider: UserProvid
   const userSession: Partial<IUserSession> = {}
 
   if (existingUser) {
-    const providerIndex = existingUser.data.findIndex((d) => d.externalId === usr.id && d.provider === provider)
+    const providerIndex = existingUser.data.findIndex((d) => d.provider === provider && (ids.includes(d.externalId) || (usr.phoneNumber && d.phoneNumber === usr.phoneNumber) || (usr.lid && d.lid === usr.lid)))
 
     if (providerIndex !== -1) {
       existingUser.data[providerIndex].name = usr.name
       if (usr.email) existingUser.data[providerIndex].email = usr.email
-      if (usr.phoneNumber) existingUser.data[providerIndex].phoneNumber = usr.phoneNumber
+      if (usr.phoneNumber) {
+        existingUser.data[providerIndex].phoneNumber = usr.phoneNumber
+        existingUser.phoneNumber = usr.phoneNumber
+      }
+      if (usr.lid) {
+        existingUser.data[providerIndex].lid = usr.lid
+        existingUser.lid = usr.lid
+      }
     }
 
     await existingUser.save()
@@ -321,13 +337,14 @@ export async function processThirdParty(usr: IExternalUser, provider: UserProvid
 
   const userCreated = Date.now()
 
-  const userString = usr.email || usr.phoneNumber || "unknown"
+  const userString = usr.email || usr.phoneNumber || usr.lid || "unknown"
   const userLabel = usr.email ? "Email" : "Phone Number"
 
   const newUser: IUser = {
     id: userId,
     email: usr.email,
     phoneNumber: usr.phoneNumber,
+    lid: usr.lid,
     name: usr.name,
     hex: genhex(2).toUpperCase(),
     data: [
@@ -335,6 +352,7 @@ export async function processThirdParty(usr: IExternalUser, provider: UserProvid
         externalId: usr.id,
         email: usr.email,
         phoneNumber: usr.phoneNumber,
+        lid: usr.lid,
         name: usr.name,
         provider: provider,
         linkedAt: userCreated
@@ -434,7 +452,7 @@ export async function authLinkedLogin(uid: string, email: string, lang: IAny): P
     })
   }
 
-  logger.success(`${gencode} ${email}`)
+  logger.success(`${gencode} ${email} (link)`)
 
   if (isProd) {
     emailCode(email, gencode.toString(), lang)
@@ -459,11 +477,16 @@ export async function processLinkedThirdParty(usr: IExternalUser, provider: User
   const isLinked = user.data.find((d) => d.provider === provider)
   if (isLinked) return { status: 400, code: "auth_had_linked_provider" }
 
+  const ids = Array.from(new Set([usr.id, ...(usr.ids || [])].filter(Boolean)))
+  const matchOr: Record<string, unknown>[] = [{ externalId: { $in: ids } }]
+  if (usr.phoneNumber) matchOr.push({ phoneNumber: usr.phoneNumber })
+  if (usr.lid) matchOr.push({ lid: usr.lid })
+
   const isUsed = await UserModel.exists({
     data: {
       $elemMatch: {
-        externalId: usr.id,
-        provider: provider
+        provider: provider,
+        $or: matchOr
       }
     }
   })
@@ -472,19 +495,23 @@ export async function processLinkedThirdParty(usr: IExternalUser, provider: User
 
   const userCreated = Date.now()
 
-  const userString = usr.email || usr.phoneNumber || "unknown"
+  const userString = usr.email || usr.phoneNumber || usr.lid || "unknown"
   const userLabel = usr.email ? "Email" : "Phone Number"
 
   const newProviderData: IUserData = {
     externalId: usr.id,
     email: usr.email,
     phoneNumber: usr.phoneNumber,
+    lid: usr.lid,
     name: usr.name,
     provider,
     linkedAt: userCreated
   }
 
   user.data.push(newProviderData)
+
+  if (usr.phoneNumber) user.phoneNumber = usr.phoneNumber
+  if (usr.lid) user.lid = usr.lid
 
   await user.save()
 

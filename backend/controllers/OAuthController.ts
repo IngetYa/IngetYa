@@ -3,6 +3,7 @@ import { isProd } from "#lib/gen"
 import { IExternalUser, UserProvider } from "#types/UserTypes"
 import { IAny } from "#types/LibTypes"
 import { AuthWA } from "../whatsapp/WhatsAppAuth"
+import shared from "#lib/shared"
 
 const HOST: string = isProd ? `https://${cfg.APP_HOST}` : `http://localhost:${cfg.APP_PORT}`
 
@@ -21,6 +22,22 @@ const CallBackURL: Record<string, IAny> = {
     },
     dev(state: string): string {
       return `https://devanka.id/luna/authorize?client_id=${cfg.LUNA_CLIENT_ID}&redirect_uri=http%3A%2F%2Flocalhost%3A9001%2Fx%2Fauth%2Fluna%2Fredirect&state=${state}`
+    }
+  },
+  whatsapp: {
+    prod(state: string): string {
+      const clientId = AuthWA.setTrust(state)
+
+      const waRaw = `${shared.waConfig.command} ${clientId}`
+      const waText = encodeURIComponent(waRaw)
+      return `https://wa.me/${shared.waConfig.phone_number}?text=${waText}`
+    },
+    dev(state: string): string {
+      const clientId = AuthWA.setTrust(state)
+
+      const waRaw = `${shared.waConfig.command} ${clientId}`
+      const waText = encodeURIComponent(waRaw)
+      return `https://wa.me/${shared.waConfig.phone_number}?text=${waText}`
     }
   }
 }
@@ -118,14 +135,20 @@ const RedirectURL: { [key: string]: (v: string) => Promise<IAny> } = {
       return { ok: false, error: true, errors: "The verification code you sent has expired.\nPlease try logging in again from the beginning." }
     }
 
+    const ids = [auth.phoneNumber, auth.lid].filter((v): v is string => Boolean(v))
+
     const userInfo: IExternalUser = {
-      id: auth.phoneNumber,
+      id: auth.phoneNumber || auth.lid || "",
+      lid: auth.lid,
+      ids,
       name: auth.name,
       ok: true,
       phoneNumber: auth.phoneNumber
     }
 
-    return { ok: true, data: userInfo, provider: "whatsapp" }
+    AuthWA.delete({ code })
+
+    return { ok: true, data: userInfo, provider: "whatsapp", trustedState: auth.state }
   }
 }
 
@@ -137,7 +160,6 @@ export function isProviderValid(provider: string, useWA?: boolean): boolean {
 }
 
 export function getOAuthUrl(provider: UserProvider, state: string) {
-  // const state = Buffer.from(JSON.stringify(queries)).toString("base64")
   const redirectUrl = CallBackURL[provider][isProd ? "prod" : "dev"](state)
   return redirectUrl
 }

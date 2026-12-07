@@ -303,6 +303,86 @@
     "id": "Nama Profil",
     "en": "Display Name"
   },
+  "label_me_providers": {
+    "id": "Akun Terhubung",
+    "en": "Linked Accounts"
+  },
+  "account_linked": {
+    "id": "Terhubung",
+    "en": "Linked"
+  },
+  "account_not_linked": {
+    "id": "Belum terhubung",
+    "en": "Not linked"
+  },
+  "account_link": {
+    "id": "Hubungkan",
+    "en": "Link"
+  },
+  "auth_email": {
+    "id": "Email",
+    "en": "Email"
+  },
+  "email_placeholder": {
+    "id": "contoh: emailkamu@email.com",
+    "en": "ex: youremail@email.com"
+  },
+  "email_not_valid": {
+    "id": "<b>Alamat email gak valid</b><br />Periksa dulu aja dan coba lagi",
+    "en": "<b>Your email address is not valid</b><br />Please try again"
+  },
+  "auth_otp_code": {
+    "id": "Kode",
+    "en": "Code"
+  },
+  "otp_placeholder": {
+    "id": "Masukkan kode OTP",
+    "en": "Enter OTP code"
+  },
+  "auth_otp_not_valid": {
+    "id": "<b>Kode OTP gak valid</b><br />Periksa kembali kode verifikasi kamu",
+    "en": "<b>Invalid OTP code</b><br />Please check your verification code"
+  },
+  "auth_otp_notfound": {
+    "id": "Kode verifikasi yang kamu kirim ga cocok",
+    "en": "The verification code you sent doesn't match"
+  },
+  "auth_otp_expired": {
+    "id": "Kode verifikasi udah kadaluarsa.<br/>Coba ulang lagi dari awal.",
+    "en": "The verification code has expired.<br/>Please try again from the beginning."
+  },
+  "auth_otp_back_confirm": {
+    "id": "Yakin mau kembali dan mengganti alamat email?",
+    "en": "Are you sure you want to go back and change your email address?"
+  },
+  "auth_verification_otp": {
+    "id": "Kami udah kirim kode verifikasi 6-digit ke email tersebut. Cek folder spam kalo ga muncul di kontak masuk.",
+    "en": "We have sent you an email for your 6-digit verification code. Check the spam folder if it does not appear in your inbox."
+  },
+  "auth_login": {
+    "id": "MASUK",
+    "en": "LOGIN"
+  },
+  "auth_verify": {
+    "id": "VERIFIKASI",
+    "en": "VERIFY"
+  },
+  "label_error_back": {
+    "id": "KEMBALI",
+    "en": "BACK"
+  },
+  "turnstile_failed": {
+    "id": "Kami ga bisa mastiin kamu robot atau bukan. Coba lagi ya ntar.",
+    "en": "We couldn't verify that you're human. Please try again."
+  },
+  "label_turnstile_long": {
+    "id": "Kalo muter kelamaan, coba cek internet kamu, terus refresh halaman ini.",
+    "en": "If the validation takes too long, please check your internet connection and refresh this page."
+  },
+  "auth_had_linked_email": {
+    "id": "Akun kamu sudah terhubung dengan email.",
+    "en": "Your account is already linked with an email."
+  },
   "btn_me_logout": {
     "id": "KELUAR AKUN",
     "en": "LOGOUT"

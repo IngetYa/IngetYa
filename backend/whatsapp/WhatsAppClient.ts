@@ -1,5 +1,5 @@
 import cfg from "#cfg"
-import { isProd, toBase64 } from "#lib/gen"
+import { isProd } from "#lib/gen"
 import logger from "#lib/logger"
 import shared from "#lib/shared"
 import { sockets } from "#main/Sockets"
@@ -151,14 +151,54 @@ export class WhatsAppClient {
     })
   }
 
+  private async resolveWhatsAppId(id: string): Promise<{ pn?: string; lid?: string }> {
+    const result = await this.client!.getContactLidAndPhone([id])
+
+    const contact = result.find((item) => item.lid === id || item.pn === id) || result[0]
+    if (contact && (contact.pn || contact.lid)) {
+      return {
+        pn: contact.pn || undefined,
+        lid: contact.lid || undefined
+      }
+    }
+
+    if (id.endsWith("@lid")) return { lid: id }
+    return { pn: id }
+  }
+
   private async sendOTP(msg: Message, args: string[]): Promise<void> {
-    const phoneNumber = msg.from
+    const stateId = args[1]
+
+    if (!stateId) {
+      const text = "Format login salah!\nIncorrect login format!"
+
+      await msg.react("❌")
+
+      await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
+      return
+    }
+
+    const trustedState = AuthWA.getTrust(stateId)
+
+    if (!trustedState) {
+      const text = `ID State *${stateId}* yang kamu kirim ga bisa dikenali atau udah pernah dipake.\nThe ID State *${stateId}* you entered is not recognized or has been used.`
+
+      await msg.react("❌")
+
+      await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
+      return
+    }
+
+    const contact = await this.resolveWhatsAppId(msg.from)
+
+    const phoneNumber = contact.pn
+    const lid = contact.lid
 
     const password = `UWU-${Date.now().toString(36).toUpperCase()}`
 
     const expiry = Date.now() + 1000 * 60 * 10
 
-    const existingAuth = AuthWA.find({ phoneNumber })
+    const existingAuth = (phoneNumber ? AuthWA.find({ phoneNumber }) : undefined) || (lid ? AuthWA.find({ lid }) : undefined)
 
     if (existingAuth) {
       if (!existingAuth.deleting && existingAuth.rate >= 2) {
@@ -181,8 +221,11 @@ export class WhatsAppClient {
       AuthWA.update(
         { _id: existingAuth._id },
         {
+          ...(phoneNumber ? { phoneNumber } : {}),
+          ...(lid ? { lid } : {}),
           rate: existingAuth.rate + 1,
           code: password,
+          state: trustedState.state,
           expiry
         }
       )
@@ -191,33 +234,35 @@ export class WhatsAppClient {
 
       AuthWA.create({
         phoneNumber,
+        lid,
         name: user.pushname,
         code: password,
+        state: trustedState.state,
         expiry: expiry,
         rate: 0,
         cd: 0
       })
     }
 
-    const redirect = args[1]
+    const target = `${HOST}/x/auth/whatsapp/redirect?code=${password}`
 
-    const state = redirect ? toBase64(redirect) : null
+    const text = `Link verifikasi *IngetYa* buat lanjutin login akun\n> Gausah klik link ini Kalo kamu ga ngerasa lagi login\n\n*IngetYa* verification link to authenticate your account\n> Ignore this link if you do not think you've made a login attempt\n\n${target}`
 
-    const stateText = state ? `&state=${state}` : ""
-
-    const target = `${HOST}/x/auth/whatsapp/redirect?code=${password}${stateText}`
-
-    const text = `*IngetYa* verification link to authenticate your account\n> Ignore this link if you do not think you've made a login attempt\n\nLink verifikasi *IngetYa* buat lanjutin login akun\n> Gausah klik link ini Kalo kamu ga ngerasa lagi login\n\n${target}`
+    AuthWA.removeTrust(stateId)
 
     await msg.react("💕")
 
     await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
 
+    if (!isProd) {
+      console.log(target)
+    }
+
     webhook("service_accounts", {
       description: "Trying to login with Wangsaf",
       color: Colors.Blurple,
       fields: [
-        { name: "Number", value: msg.from },
+        { name: "Number", value: phoneNumber || lid || msg.from },
         { name: "Password", value: password }
       ],
       timestamp: new Date().toISOString()
