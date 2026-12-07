@@ -5,7 +5,6 @@ import { rUid } from "#lib/gen"
 import shared from "#lib/shared"
 import { PaginatedMessagesResult, PaginatedRoomsResult, paginateMessages, paginateRooms } from "#main/PaginateDoc"
 import { sockets } from "#main/Sockets"
-import { webhook } from "#main/webhook/webhook"
 import { zender } from "#main/Zender"
 import MessageModel from "#models/MessageModel"
 import OrderModel from "#models/OrderModel"
@@ -13,7 +12,7 @@ import RoomModel from "#models/RoomModel"
 import UserModel from "#models/UserModel"
 import { IResTemp } from "#types/LibTypes"
 import { ChatRoomType, IConvo, IMessage } from "#types/ServiceTypes"
-import { ChannelType, Colors, TextChannel, Webhook, WebhookMessageCreateOptions } from "discord.js"
+import { ChannelType, TextChannel, Webhook, WebhookMessageCreateOptions } from "discord.js"
 
 interface IMessageRaw {
   text?: string

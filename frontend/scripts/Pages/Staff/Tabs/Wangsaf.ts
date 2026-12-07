@@ -5,14 +5,12 @@ import { StateManager } from "../core/StateManager"
 import { futor, kel } from "@/core/kel"
 import { type IStackHierarchy } from "@/core/hierarchy"
 import waittime from "@/lib/waittime"
-import { getLanguage, lang } from "@/core/languages"
-import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
+import { lang } from "@/core/languages"
+import { type IRippleReturn } from "@/lib/Ripple"
 import { formAbort } from "@/lib/modal"
 import xhr from "@/lib/xhr"
-import db from "../data/db"
 import { Colors } from "@/core/Colors"
 import { socket } from "@/core/Socket"
-import type { IAny } from "@/types/LibTypes"
 
 interface IWangsafReturn {
   qr?: string | null
@@ -115,7 +113,7 @@ export class Wangsaf implements IPrimary {
   }
 
   private onSocket(): void {
-    socket.addMessageListener("wangsaf_web", (msg) => this.update(msg))
+    socket.addMessageListener("wangsaf_web", "wangsaf", (msg) => this.update(msg))
   }
 
   private renderNotUsed(): void {
@@ -180,7 +178,7 @@ export class Wangsaf implements IPrimary {
 
   private updateString(): void {}
 
-  private async runHistoryQueue(hierarchy: IStackHierarchy): Promise<void> {
+  private async runHistoryQueue(_hierarchy: IStackHierarchy): Promise<void> {
     formAbort()
   }
 
@@ -201,7 +199,7 @@ export class Wangsaf implements IPrimary {
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
 
-    socket.removeMessageListener("wangsaf_web")
+    socket.removeMessageListener("wangsaf_web", "wangsaf")
 
     if (anim) {
       this.el.classList.add(anim)

@@ -186,46 +186,46 @@ async function createBalance(): Promise<void> {
   console.log(" ")
 }
 
-// async function createTransaction(): Promise<void> {
-//   await TransactionModel.create(
-//     {
-//       amount: 90000,
-//       author: "761761",
-//       name: "1 Uang Pegangan Pertama",
-//       desc: "Isi saldo organisasi pertama kali",
-//       id: rUid(),
-//       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4),
-//       type: "income"
-//     },
-//     {
-//       amount: 88000,
-//       author: "761761",
-//       name: "2 Bayar tagihan VPS",
-//       desc: "Pembayaran bulanan server dan database",
-//       id: rUid(),
-//       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3),
-//       type: "expense"
-//     },
-//     {
-//       amount: 130000,
-//       author: "761761",
-//       name: "3 Uang Pegangan Pertama",
-//       desc: "Isi saldo organisasi pertama kali",
-//       id: rUid(),
-//       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2),
-//       type: "income"
-//     },
-//     {
-//       amount: 132000,
-//       author: "761761",
-//       name: "4 Bayar tagihan VPS",
-//       desc: "Pembayaran bulanan server dan database",
-//       id: rUid(),
-//       timestamp: new Date(),
-//       type: "expense"
-//     }
-//   )
-// }
+async function createTransaction(): Promise<void> {
+  await TransactionModel.create(
+    {
+      amount: 90000,
+      author: "761761",
+      name: "1 Uang Pegangan Pertama",
+      desc: "Isi saldo organisasi pertama kali",
+      id: rUid(),
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4),
+      type: "income"
+    },
+    {
+      amount: 88000,
+      author: "761761",
+      name: "2 Bayar tagihan VPS",
+      desc: "Pembayaran bulanan server dan database",
+      id: rUid(),
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3),
+      type: "expense"
+    },
+    {
+      amount: 130000,
+      author: "761761",
+      name: "3 Uang Pegangan Pertama",
+      desc: "Isi saldo organisasi pertama kali",
+      id: rUid(),
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2),
+      type: "income"
+    },
+    {
+      amount: 132000,
+      author: "761761",
+      name: "4 Bayar tagihan VPS",
+      desc: "Pembayaran bulanan server dan database",
+      id: rUid(),
+      timestamp: new Date(),
+      type: "expense"
+    }
+  )
+}
 
 async function createChat(): Promise<void> {
   const id_1 = rUid()
@@ -266,7 +266,7 @@ async function createChat(): Promise<void> {
 let dev: boolean = true
 
 async function createDatabase(): Promise<void> {
-  // await createTransaction()
+  await createTransaction()
   await createChat()
 
   if (dev) return process.exit(0)

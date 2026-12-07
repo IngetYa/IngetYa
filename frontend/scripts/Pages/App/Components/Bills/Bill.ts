@@ -1,11 +1,10 @@
 import qrcode from "qrcode"
 import paymentDetail from "@/data/PaymentDetail.json"
-import type { IBill } from "@/types/ServiceTypes"
+import type { IBill, ITransactionStatus } from "@/types/ServiceTypes"
 import { StateManager } from "../../core/StateManager"
 import { Bills } from "../../Tabs/Bills"
 import { Orders } from "../../Tabs/Orders"
 import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
-import type { IPrimary } from "@/Pages/App/types/StackTypes"
 import { futor, kel } from "@/core/kel"
 import { Colors } from "@/core/Colors"
 import waittime from "@/lib/waittime"
@@ -18,6 +17,7 @@ import type { ILanguage } from "@/types/LibTypes"
 import { createGuides } from "../PaymentSummary"
 import { doTell } from "@/lib/tell"
 import { copyToClipboard } from "@/core/navigators"
+import { socket } from "@/core/Socket"
 
 export interface BillConfig {
   manager: StateManager
@@ -26,6 +26,8 @@ export interface BillConfig {
 
   bill: IBill
 }
+
+const doneStatus: ITransactionStatus[] = ["cancel", "deny", "failure", "expire", "settlement"]
 
 export class Bill {
   private el!: HTMLDivElement
@@ -60,6 +62,8 @@ export class Bill {
 
     this.createElement()
     this.btnBackListener()
+    this.onSocket()
+    this.writeDue()
     this.writePaymentMeta()
     this.writePaymentGuides()
   }
@@ -99,7 +103,7 @@ export class Bill {
                   <div class="due-price">
                     <div class="due-amount">Rp${toCurrency(this.bill.price)}</div>
                   </div>
-                  <div class="due-expiry">${lang("bill_expire_at")} ${sdate.parseTime(this.bill.expiresAt)}</div>
+                  <div class="due-expiry"></div>
                 </div>
               </div>
             </div>
@@ -165,13 +169,59 @@ export class Bill {
     }
   }
 
+  private writeDue(): void {
+    const transaction_status = this.bill.transaction_status
+
+    const eDue = futor(".due-expiry", this.el, "div")
+    eDue.innerHTML = ""
+
+    const timestamp = sdate.parseTime(this.bill.expiresAt)
+
+    if (transaction_status === "settlement") {
+      eDue.classList.add("success")
+      eDue.innerText = `${lang("bill_settlement_at")} ${timestamp}`
+      return
+    }
+
+    const now = Date.now()
+
+    const expireTime = new Date(this.bill.expiresAt).getTime()
+
+    if (now >= expireTime) {
+      eDue.classList.add("fail")
+      eDue.innerHTML = lang("bill_expired_at")
+    } else {
+      eDue.innerHTML = `${lang("bill_expires_at")} ${timestamp}`
+    }
+  }
+
   private writePaymentMeta(): void {
     const egroup = futor(".group-pay-meta", this.el, "div")
+    while (egroup.firstChild) {
+      egroup.firstChild.remove()
+    }
+
+    const transaction_status = this.bill.transaction_status || "pending"
+
+    if (doneStatus.some((k) => k === transaction_status)) return this.writeStatus(egroup, transaction_status)
 
     if (this.payment.id === "qris") this.writeQRISDetail(egroup)
     if (this.bill.bill_key) this.writeBillingDetail(egroup)
     if (this.bill.permata_va_number) this.writePermataDetail(egroup)
-    if (this.bill.va_numbers.length > 0) this.writeVADetail(egroup, this.payment.id === "other_va")
+    if (this.bill.va_numbers?.length > 0) this.writeVADetail(egroup, this.payment.id === "other_va")
+  }
+
+  private writeStatus(parent: HTMLDivElement, transaction_status: ITransactionStatus): void {
+    const field = kel("div", "f")
+
+    const badgeIcon = transaction_status === "settlement" ? "badge-check" : "sack-xmark"
+
+    field.innerHTML = `<div class="status-badge badge-${transaction_status}">
+      <div class="icon"><i class="fadr fa-${badgeIcon} fa-4x"></i></div>
+      <div class="desc">${lang("bill_" + transaction_status)}</div>
+    </div>`
+
+    parent.append(field)
   }
 
   private writePermataDetail(parent: HTMLDivElement): void {
@@ -306,6 +356,8 @@ export class Bill {
     parent.prepend(fieldBillerCode)
   }
   private async writeQRISDetail(parent: HTMLDivElement): Promise<void> {
+    if (!this.bill.qr_string && !this.bill.actions?.[0]?.url) return
+
     const field = kel("div", "f")
 
     field.innerHTML = `
@@ -351,6 +403,12 @@ export class Bill {
   private writePaymentGuides(): void {
     const epayment = futor(".PaymentDetail", this.el)
 
+    while (epayment.firstChild) {
+      epayment.firstChild.remove()
+    }
+
+    if (doneStatus.some((k) => k === this.bill.transaction_status)) return
+
     const guides = this.payment.guides[this.curLang]
 
     guides.forEach((guide) => {
@@ -367,9 +425,28 @@ export class Bill {
     return this.el
   }
 
+  update(msg: IBill): void {
+    db.bills.update(msg)
+
+    Object.assign(this.bill, msg)
+
+    this.writeDue()
+    this.writePaymentMeta()
+    this.writePaymentGuides()
+    // if (data.isAuthenticated) return this.renderAuthenticated()
+    // if (typeof data.qr === "string") return await this.renderQR(data.qr)
+    // if (data.disabled) return this.renderNotUsed()
+  }
+
+  private onSocket(): void {
+    socket.addMessageListener("bill_update", "bill", (msg) => this.update(msg))
+  }
+
   async destroy(): Promise<void> {
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
+
+    socket.removeMessageListener("bill_update", "bill")
 
     this.el.classList.add("out")
     this.el.onclick = null

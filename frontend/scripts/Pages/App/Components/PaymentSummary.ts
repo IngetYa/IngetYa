@@ -10,6 +10,9 @@ import { type IRippleReturn, SetRipple } from "@/lib/Ripple"
 import { Colors } from "@/core/Colors"
 import waittime from "@/lib/waittime"
 import xhr from "@/lib/xhr"
+import type { IBill, IOrder } from "@/types/ServiceTypes"
+import db from "../data/db"
+import { StateManager } from "../core/StateManager"
 
 export function createGuides(guides: IPaymentGuide): HTMLDivElement {
   const el = kel("div", "PaymentHelp")
@@ -102,7 +105,8 @@ export class PaymentSummary {
 
   constructor(
     private cart: Cart,
-    private fee: IBankFee
+    private fee: IBankFee,
+    private manager: StateManager
   ) {
     this.currLang = getLanguage()
 
@@ -224,7 +228,21 @@ export class PaymentSummary {
       return
     }
 
-    await formAlert("Under Development LOL XD")
+    const orderData = order.data.order as IOrder
+    const billData = order.data.bill as IBill
+
+    db.orders.add(orderData)
+    db.bills.add(billData)
+
+    const orderId = orderData.id
+
+    history.back()
+
+    await waittime()
+    this.manager.next({ path: `#orders` })
+
+    await waittime()
+    this.manager.next({ path: `#orders/pay/${orderId}` })
 
     this.cart.lock(false)
   }

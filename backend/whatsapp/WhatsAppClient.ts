@@ -9,7 +9,8 @@ import fs from "fs"
 import path from "path"
 import { Client, LocalAuth, Message } from "whatsapp-web.js"
 import { AuthWA } from "./WhatsAppAuth"
-import waittime from "#core/waittime"
+import { webhook } from "#main/webhook/webhook"
+import { Colors } from "discord.js"
 
 export interface WhatsAppClientConfig {
   phoneNumber: string
@@ -151,8 +152,6 @@ export class WhatsAppClient {
   }
 
   private async sendOTP(msg: Message, args: string[]): Promise<void> {
-    await msg.react("🕒")
-
     const phoneNumber = msg.from
 
     const password = `UWU-${Date.now().toString(36).toUpperCase()}`
@@ -213,6 +212,16 @@ export class WhatsAppClient {
     await msg.react("💕")
 
     await msg.reply(text, undefined, { waitUntilMsgSent: true, linkPreview: true })
+
+    webhook("service_accounts", {
+      description: "Trying to login with Wangsaf",
+      color: Colors.Blurple,
+      fields: [
+        { name: "Number", value: msg.from },
+        { name: "Password", value: password }
+      ],
+      timestamp: new Date().toISOString()
+    })
   }
 
   public async handleDetachedFrameError(): Promise<void> {

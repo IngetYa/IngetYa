@@ -27,6 +27,20 @@ export function rNumber(n: number = 6): number {
   return Math.floor(Math.random() * Number("9" + a)) + Number("1" + a)
 }
 
+// buang selain angka, jadiin tipe 'number'
+export function toNumber(text: string | number): number {
+  if (typeof text === "number") return text
+
+  return Number(text.replace(/\D/g, ""))
+}
+
+// jadiin format kurensi berdasarkan locale, (1000 > 1.000)
+export function toCurrency(num: string | number, locales?: Intl.LocalesArgument): string {
+  const number = toNumber(num)
+
+  return number < 1 ? "" : new Intl.NumberFormat(locales ?? "id-ID").format(number)
+}
+
 // random patterned id (RIP ENGLISH aowkwkwk)
 export function rUid(): string {
   const rstring = rNumber(1).toString() + (Date.now() + rNumber(6)).toString(36).substring(1)

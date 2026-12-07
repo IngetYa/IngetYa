@@ -301,7 +301,7 @@ export class Account implements IPrimary {
     this._rippleCaches.push(ripple)
   }
 
-  private async runHistoryQueue(hierarchy: IStackHierarchy): Promise<void> {
+  private async runHistoryQueue(_hierarchy: IStackHierarchy): Promise<void> {
     formAbort()
   }
 

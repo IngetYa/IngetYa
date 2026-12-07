@@ -188,7 +188,7 @@ export class Overview implements IPrimary {
     }
   }
 
-  private async runHistoryQueue(hierarchy: IStackHierarchy): Promise<void> {
+  private async runHistoryQueue(_hierarchy: IStackHierarchy): Promise<void> {
     formAbort()
   }
 

@@ -29,6 +29,16 @@ export class BillsAPI {
     }
   }
 
+  update(...bills: IBill[]): void {
+    for (const bill of bills) {
+      const billIdx = this._data.findIndex((k) => k.orderId === bill.orderId)
+
+      if (billIdx !== -1) {
+        Object.assign(this._data[billIdx], bill)
+      }
+    }
+  }
+
   get size(): number {
     return this._data.length
   }

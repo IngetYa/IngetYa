@@ -1,6 +1,6 @@
 import { futor, kel } from "@/core/kel"
 import { toText } from "@/lib/gen"
-import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
+import { type IRippleReturn } from "@/lib/Ripple"
 import sdate from "@/lib/sdate"
 import { StateManager } from "../../core/StateManager"
 import { ChatPanel } from "./ChatPanel"

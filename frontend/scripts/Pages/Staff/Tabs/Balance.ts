@@ -367,7 +367,7 @@ export class Balance implements IPrimary {
     eTotExp.innerHTML = `Rp${firstExp < 1 ? "0" : toCurrency(firstExp)}`
   }
 
-  private async runHistoryQueue(hierarchy: IStackHierarchy): Promise<void> {
+  private async runHistoryQueue(_hierarchy: IStackHierarchy): Promise<void> {
     formAbort()
   }
 

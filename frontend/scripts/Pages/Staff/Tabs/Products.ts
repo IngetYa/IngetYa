@@ -188,7 +188,7 @@ export class Products implements IPrimary {
 
     await this.contextsDestroy()
 
-    const { section, sub } = hierarchy
+    const { section } = hierarchy
 
     if (!section) return
   }

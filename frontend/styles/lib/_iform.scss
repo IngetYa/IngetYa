@@ -512,6 +512,13 @@
           border-top: 1px solid v.$card-border;
         }
       }
+      .sm {
+        line-height: 1.5;
+        font-size: 0.7rem;
+        font-style: italic;
+        text-align: justify;
+        text-align-last: left;
+      }
       &.p {
         padding: 0;
       }

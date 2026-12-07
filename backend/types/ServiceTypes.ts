@@ -62,19 +62,20 @@ export type ITransactionStatus = "authorize" | "capture" | "settlement" | "deny"
 export interface IBill {
   orderId: string
   price: number
+  bypass?: boolean
   expiresAt: Date
   userId: string
   order_id: string
   gross_amount: string
   transaction_status: ITransactionStatus
-  permata_va_number: string
-  va_numbers: IVirtualAccount[]
-  bill_key: string
-  biller_code: string
-  actions: IPayAction[]
-  qr_string: string
-  expiry_time: string
-  settlement_time: string
+  permata_va_number?: string
+  va_numbers?: IVirtualAccount[]
+  bill_key?: string
+  biller_code?: string
+  actions?: IPayAction[]
+  qr_string?: string
+  expiry_time?: string
+  settlement_time?: string
 }
 
 export type ChatMessageType = "file" | "text"

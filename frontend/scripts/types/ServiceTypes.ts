@@ -64,6 +64,7 @@ export type ITransactionStatus = "authorize" | "capture" | "settlement" | "deny"
 export interface IBill {
   orderId: string
   price: number
+  bypass?: boolean
   expiresAt: Date
   userId: string
   order_id: string

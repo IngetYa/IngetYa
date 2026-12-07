@@ -1,16 +1,20 @@
 import cfg from "#cfg"
 import feeData from "#data/FeeData.json"
 import priceDetail from "#data/PriceDetail.json"
-import { rNumber } from "#lib/gen"
+import { isProd, rNumber, toCurrency } from "#lib/gen"
 import logger from "#lib/logger"
 import xhr from "#lib/xhr"
+import { getTotalPrice } from "#main/OrderCommon"
+import { SimulateOrder } from "#main/ServiceSimulator"
+import { webhook } from "#main/webhook/webhook"
 import BillModel from "#models/BillModel"
 import OrderModel from "#models/OrderModel"
 import ProductModel from "#models/ProductModel"
 import { IMidtransTransferAccept, IPaymentOptions } from "#types/BillTypes"
 import { IAny, IResTemp } from "#types/LibTypes"
-import { FeeType, IBankFee, IOrderData, IPriceDetail } from "#types/PaymentTypes"
+import { IBankFee, IOrderData, IPriceDetail } from "#types/PaymentTypes"
 import { IBill, IOrder } from "#types/ServiceTypes"
+import { Colors } from "discord.js"
 
 interface IMidtransRequest {
   url: string
@@ -38,43 +42,6 @@ export async function hasOrderLimit(uid: string): Promise<boolean> {
   return unpaidBillSize >= 5
 }
 
-function getFeeCharge(price: number, fee: number, type: FeeType): number {
-  if (type === "flat") return fee
-
-  /**
-   * rumus biar kalo fee percent, kita tetep dapet pembayaran bulatnya
-   * [[ TAGIHAN = HARGA / (1 - RATE) ]]
-   *
-   * HARGA   = 10000
-   * RATE    = 2% = 2 / 100 = 0.02
-   * TAGIHAN = 10000 / (1 - 0.02)
-   *         = 10000 / 0.98
-   *         = 10204.0816
-   *         = 10205
-   */
-
-  const rate = fee / 100
-
-  const finalRate = price / (1 - rate)
-
-  const finalPrice = Math.ceil(finalRate)
-
-  return finalPrice - price
-}
-
-export function getTotalPrice(fee: IBankFee, itemPrices: number[]): number {
-  const subTotal = itemPrices.reduce((a, b) => a + b, 0)
-
-  const feeAmount = fee.fee.charge
-  const feeType = fee.fee.type
-
-  const feeCharge = getFeeCharge(subTotal, feeAmount, feeType)
-
-  const amountTotal = subTotal + feeCharge
-
-  return amountTotal
-}
-
 export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp> {
   if (!s) return { status: 404 }
 
@@ -84,6 +51,10 @@ export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp>
   if (typeof s.orderGuest !== "string") return { status: 404 }
   if (s.orderBook && typeof s.orderBook !== "string") return { status: 404 }
   if (s.orderName && typeof s.orderName !== "string") return { status: 404 }
+
+  if (!isProd) {
+    return await SimulateOrder(uid, s)
+  }
 
   const isLimited = await hasOrderLimit(uid)
   if (isLimited) return { status: 400, code: "bill_limit" }
@@ -215,6 +186,20 @@ export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp>
 
   await OrderModel.create(orderData)
   await BillModel.create(billData)
+
+  webhook("service_orders", {
+    author: { name: `Order ${orderId}` },
+    color: Colors.Yellow,
+    description: `**Rp ${toCurrency(totalCharge)}** ${product.name}\n\`${orderName || "[ No Order Name ]"}\`\n*WAITING FOR PAYMENT*`,
+    timestamp: new Date().toISOString()
+  })
+
+  webhook("service_bills", {
+    author: { name: `Bill ${orderId}` },
+    color: Colors.Yellow,
+    description: `**Rp ${toCurrency(totalCharge)}**\n\`pending\``,
+    timestamp: new Date().toISOString()
+  })
 
   return { status: 200, data: { order: orderData, bill: billData } }
 }

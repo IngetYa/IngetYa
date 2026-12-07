@@ -59,6 +59,10 @@
           &.published {
             background-color: v.$sgreen;
           }
+          &.bundling {
+            background-color: v.$cblue;
+            color: v.$black;
+          }
           &.expired {
             background-color: v.$sred;
           }

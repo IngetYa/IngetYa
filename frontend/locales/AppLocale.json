@@ -167,6 +167,10 @@
     "id": "Nama Order",
     "en": "Order Name"
   },
+  "label_cart_order_notice": {
+    "id": "Kamu bisa edit nama, tanggal acara, musik, galeri, ornamen, teks, pewarnaan, dan data-data lainnya setelah order berhasil dibayarkan.",
+    "en": "You can edit name, event date, bgm, gallery, ornaments, text, color palette, and any data once the order is paid."
+  },
   "placeholder_cart_order_name": {
     "id": "Contoh: Stefani & Santoso - Wedding",
     "en": "Ex: Stephanie & Santoso - Wedding"
@@ -363,9 +367,37 @@
     "id": "Cari ID atau nama pesanan..",
     "en": "Find order name or ID.."
   },
-  "bill_expire_at": {
+  "bill_settlement": {
+    "id": "Berhasil",
+    "en": "Paid"
+  },
+  "bill_cancel": {
+    "id": "Dibatalkan",
+    "en": "Canceled"
+  },
+  "bill_deny": {
+    "id": "Ditolak",
+    "en": "Denied"
+  },
+  "bill_failure": {
+    "id": "Gagal",
+    "en": "Failed"
+  },
+  "bill_expire": {
+    "id": "Melebihi batas waktu pembayaran",
+    "en": "Expired"
+  },
+  "bill_expires_at": {
     "id": "Bayar Sebelum",
     "en": "Expires at"
+  },
+  "bill_expired_at": {
+    "id": "Udah kadaluarsa",
+    "en": "Expired"
+  },
+  "bill_settlement_at": {
+    "id": "Berhasil pada",
+    "en": "Paid at"
   },
   "bill_label_qr_desc": {
     "id": "Scan pake aplikasi bank atau e-wallet yang support QRIS",

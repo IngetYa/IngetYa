@@ -7,6 +7,7 @@ const schema = new Schema(
   {
     orderId: { type: String, required: true },
     price: { type: Number, required: true },
+    bypass: { type: Boolean },
     expiresAt: { type: Date, required: true },
     deleteAt: { type: Date, expires: 0 },
     userId: { type: String, required: true },

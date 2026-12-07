@@ -4,7 +4,7 @@ import waittime from "@/lib/waittime"
 type SocketMessageMethod = (msg?: IAny) => void
 type SocketDisconnectMethod = () => void
 
-type SocketMessageRecord = Record<string, SocketMessageMethod>
+type SocketMessageRecord = Record<string, Record<string, SocketMessageMethod>>
 
 function socketError(_err: Event) {
   console.error(_err)
@@ -32,7 +32,9 @@ export class Socket {
 
         const msgRecord = this.messageRecord[msgType]
 
-        if (msgRecord) msgRecord(msg)
+        if (msgRecord) {
+          Object.keys(msgRecord).forEach((k) => msgRecord[k](msg))
+        }
 
         // this.messageMethods.forEach((msgHandler) => msgHandler(msg))
       } catch (_err) {
@@ -68,12 +70,14 @@ export class Socket {
     if (newFunc) this.messageMethods.push(newFunc)
   }
 
-  addMessageListener(msgType: string, newFunc: SocketMessageMethod): void {
-    this.messageRecord[msgType] = newFunc
+  addMessageListener(msgType: string, funcId: string, newFunc: SocketMessageMethod): void {
+    if (!this.messageRecord[msgType]) this.messageRecord[msgType] = {}
+    this.messageRecord[msgType][funcId] = newFunc
   }
 
-  removeMessageListener(msgType: string): void {
-    delete this.messageRecord[msgType]
+  removeMessageListener(msgType: string, funcId: string): void {
+    if (!this.messageRecord[msgType]) return
+    delete this.messageRecord[msgType][funcId]
   }
 
   onDisconnect(newFunc?: SocketDisconnectMethod): void {

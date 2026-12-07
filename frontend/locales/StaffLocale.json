@@ -183,9 +183,17 @@
     "id": "Sebelum lanjut, boleh login terlebih dahulu ya.",
     "en": "Please log in before continuing"
   },
+  "splash_text_forbidden": {
+    "id": "Waduh, kamu ga boleh lihat halaman ini.",
+    "en": "You don't have permission to access this page."
+  },
   "splash_btn_login": {
     "id": "Login Sekarang",
     "en": "Login Now"
+  },
+  "splash_btn_forbidden": {
+    "id": "Kembali :(",
+    "en": "Go Back :("
   },
   "splash_error": {
     "id": "Lagi ada masalah nih. Coba lagi ntar ya.",

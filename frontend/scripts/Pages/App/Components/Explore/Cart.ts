@@ -83,6 +83,7 @@ export class Cart {
                 <div class="inp">
                   <input type="text" name="order-name" id="order-name" placeholder="${lang("placeholder_cart_order_name")}" maxlength="120" autocomplete="off" required />
                 </div>
+                <div class="txt sm">${lang("label_cart_order_notice")}</div>
               </div>
             </div>
             <div class="f">
@@ -206,7 +207,7 @@ export class Cart {
     const epayments = futor(".payments", this.el)
 
     for (const fee of db.fee) {
-      const payment = new PaymentSummary(this, fee)
+      const payment = new PaymentSummary(this, fee, this.manager)
 
       this.payments.push(payment)
 

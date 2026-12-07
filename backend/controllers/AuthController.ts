@@ -111,20 +111,6 @@ export async function authLogin(uid?: string, s?: IAny, query?: IAny): Promise<I
   })
 
   return { status: 200, code: "OK", data: { email, step: 2 } }
-
-  // const stateData = {
-  //   client_id: cfg.LUNA_CLIENT_ID,
-  //   redirect_uri: `${HOST}/x/auth/redirect`,
-  //   initialEmail: s.email,
-  //   lang: typeof q.lang === "string" && q.lang === "id" ? "id" : "en",
-  //   state: toBase64(q)
-  // }
-
-  // const queryString = new URLSearchParams(stateData).toString()
-
-  // const url = `${PROV_HOST}/authorize?${queryString}`
-
-  // return { status: 200, code: "ok", data: { url } }
 }
 
 export async function authVerify(uid: string | undefined, s: IAny, q?: IAny): Promise<IResTemp> {

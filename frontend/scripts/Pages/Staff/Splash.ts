@@ -44,6 +44,23 @@ export class Splash {
     loader.append(p, a)
   }
 
+  private renderForbiddenButton(): void {
+    const loader = futor(".loader", this.el)
+
+    while (loader.firstChild) {
+      loader.firstChild.remove()
+    }
+
+    const p = kel("p", "text-signin")
+    p.innerHTML = lang("splash_text_forbidden")
+
+    const a = kel("a", "btn-signin")
+    a.href = "/app"
+    a.innerHTML = lang("splash_btn_forbidden")
+
+    loader.append(p, a)
+  }
+
   private renderRetryButton(): void {
     const loader = futor(".loader", this.el)
 
@@ -76,8 +93,9 @@ export class Splash {
     }
 
     if (res.status === 403) {
-      console.log("aowkwk gagal")
-      // render pesan forbidden
+      await waittime(1000)
+      this.renderForbiddenButton()
+      return
       return
     }
 

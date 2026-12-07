@@ -1,5 +1,5 @@
 import type { IAny } from "@/types/LibTypes"
-import type localeLang from "@/locales/StaffLocale.json"
+import type localeLang from "@/locales/AppLocale.json"
 
 export interface IPortalClass {
   locked: boolean

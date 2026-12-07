@@ -277,7 +277,7 @@ export class Orders implements IPrimary {
     if (oldCard) oldCard.destroy()
   }
 
-  private async runHistoryQueue(hierarchy: IStackHierarchy): Promise<void> {
+  private async runHistoryQueue(_hierarchy: IStackHierarchy): Promise<void> {
     formAbort()
   }
 
