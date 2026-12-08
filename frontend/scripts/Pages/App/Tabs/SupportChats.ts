@@ -240,6 +240,10 @@ export class Chats {
       if (oldCard) return
 
       const nodataCard = new NoDataConvoCard({ convo: this })
+      nodataCard.onConsult(() => {
+        if (this.locked || this.manager.busy) return
+        this.manager.next({ path: `#chats/room/${db.me.id}` })
+      })
 
       this.list.push(nodataCard)
 
@@ -252,12 +256,13 @@ export class Chats {
   private async startChatPanel(sub: string): Promise<void> {
     const convoData = db.convo.find(sub)
 
-    if (!convoData || convoData.userId !== db.me.id) return
+    if (convoData && convoData.userId !== db.me.id) return
+    if (!convoData && sub !== db.me.id) return
 
     this.hide()
     this.king.tabs.hide()
 
-    const roomName = convoData.roomName || convoData.userName || convoData.id
+    const roomName = convoData?.roomName || convoData?.userName || lang("chat_consult_room_name")
 
     const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName })
 

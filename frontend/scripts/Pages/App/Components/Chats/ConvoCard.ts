@@ -125,6 +125,8 @@ export class ConvoCard {
   }
 }
 
+import { Colors } from "@/core/Colors"
+
 export class NoDataConvoCard {
   private convo: Chats
 
@@ -132,10 +134,13 @@ export class NoDataConvoCard {
 
   private _rippleCaches: IRippleReturn[] = []
 
+  private _onConsult?: () => void
+
   constructor(config: Partial<IConvoCardConfig>) {
     this.convo = config.convo!
 
     this.createElement()
+    this.consultListener()
   }
 
   get id(): string {
@@ -143,13 +148,34 @@ export class NoDataConvoCard {
   }
 
   private createElement(): void {
-    this.el = kel("div", "UserCard")
+    this.el = kel("div", "EmptyConsult")
     this.el.innerHTML = `
-    <div class="UserProfile">
-      <div class="info">
-        <div class="name">${lang("chat_no_data")}</div>
-      </div>
+    <div class="consult-icon"><i class="fajdr fa-comments"></i></div>
+    <div class="consult-title">${lang("chat_consult_title")}</div>
+    <div class="consult-desc">${lang("chat_consult_desc")}</div>
+    <div class="btn btn-consult">
+      <i class="fajdr fa-comment-dots"></i>
+      <span>${lang("chat_consult_btn")}</span>
     </div>`
+  }
+
+  private consultListener(): void {
+    const btn = futor(".btn-consult", this.el)
+    this._rippleCaches.push(
+      SetRipple(btn, {
+        color: Colors.primaryDark,
+        run: async () => {
+          if (this.convo.locked || this.convo.manager.busy) return
+
+          await waittime(120)
+          if (this._onConsult) this._onConsult()
+        }
+      })
+    )
+  }
+
+  onConsult(newFunc: () => void): void {
+    this._onConsult = newFunc
   }
 
   get html(): HTMLDivElement {
@@ -157,6 +183,7 @@ export class NoDataConvoCard {
   }
 
   destroy(): void {
+    this._onConsult = undefined
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
 

@@ -1,4 +1,4 @@
-import { futor, kel } from "@/core/kel"
+import { futor, kel, qutor } from "@/core/kel"
 import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
 import { Chats } from "../../Tabs/SupportChats"
 import { StateManager } from "../../core/StateManager"
@@ -14,6 +14,7 @@ import { selectFile } from "@/core/FilePicker"
 import { sendChatMessage } from "@/lib/ChatSender"
 import { Orders } from "../../Tabs/Orders"
 import { Explore } from "../../Tabs/Explore"
+import { socket } from "@/core/Socket"
 
 export interface IChatPanelConfig {
   parent: Chats | Orders | Explore
@@ -69,6 +70,7 @@ export class ChatPanel {
 
     this.createElement()
     this.writeData()
+    this.onSocket()
     this.btnBackListener()
     this.textAreaGrowListener()
     this.sendListener()
@@ -257,6 +259,11 @@ export class ChatPanel {
   private async renderItems(): Promise<void> {
     const items = db.messages.getAll()
 
+    if (items.length < 1) {
+      this.renderNoMessage()
+      return
+    }
+
     for (const item of items) {
       this.updateChat(item)
     }
@@ -266,7 +273,26 @@ export class ChatPanel {
     this.toBottomContent()
   }
 
+  private renderNoMessage(): void {
+    const existing = qutor(".NoMessage", this.efield)
+    if (existing) return
+
+    const el = kel("div", "NoMessage")
+    el.innerHTML = `
+      <div class="title">
+        <div class="icon"><i class="fajdr fa-comments"></i></div>
+        <div class="text">${lang("chat_welcome_title")}</div>
+      </div>
+      <div class="desc">
+        <p>${lang("chat_welcome_desc")}</p>
+      </div>`
+
+    this.efield.append(el)
+  }
+
   private updateChat(item: IMessageUser, tempId?: string): void {
+    qutor(".NoMessage", this.efield)?.remove()
+
     const oldCard = this.list.find((k) => k.id === item.id || k.id === tempId)
 
     if (oldCard) {
@@ -448,9 +474,30 @@ export class ChatPanel {
     return this.el
   }
 
+  update(msg: IMessageUser): void {
+    if (!msg.id || !msg.userId || !msg.roomId) return
+    if (!msg.text && !msg.fileUrl) return
+
+    if (msg.userId === db.me.id) {
+      msg.userName = db.me.name
+    } else {
+      msg.userName = msg.userName || `Staff ${msg.userId}`
+    }
+
+    if (this.roomId !== msg.roomId) return
+
+    this.updateChat(msg, msg.tempId)
+  }
+
+  private onSocket(): void {
+    socket.addMessageListener("chat_message", "chat_panel", (msg) => this.update(msg))
+  }
+
   async destroy(): Promise<void> {
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
+
+    socket.removeMessageListener("chat_message", "chat_panel")
 
     this.textAreaRemoveListener()
 

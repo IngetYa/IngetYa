@@ -14,6 +14,8 @@ import { genUniq } from "@/lib/gen"
 import { ChatInputAttachment } from "./ChatInputAttachment"
 import { selectFile } from "@/core/FilePicker"
 import { sendChatMessage } from "@/lib/ChatSender"
+import { socket } from "@/core/Socket"
+import { type IMessageUser } from "@/Pages/App/API/MessagesAPI"
 
 export interface IChatPanelConfig {
   chats: Chats
@@ -77,6 +79,7 @@ export class ChatPanel {
 
     this.createElement()
     this.writeData()
+    this.onSocket()
     this.btnBackListener()
     this.textAreaGrowListener()
     this.sendListener()
@@ -466,6 +469,25 @@ export class ChatPanel {
 
   get html(): HTMLDivElement {
     return this.el
+  }
+
+  update(msg: IMessageUser): void {
+    if (!msg.id || !msg.userId || !msg.roomId) return
+    if (!msg.text && !msg.fileUrl) return
+
+    if (msg.userId === db.me.id) {
+      msg.userName = db.me.name
+    } else {
+      msg.userName = msg.userName || `User ${msg.userId}`
+    }
+
+    if (this.roomId !== msg.roomId) return
+
+    this.updateChat(msg, msg.tempId)
+  }
+
+  private onSocket(): void {
+    socket.addMessageListener("chat_message", "chat_panel", (msg) => this.update(msg))
   }
 
   async destroy(): Promise<void> {

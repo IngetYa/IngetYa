@@ -94,6 +94,21 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
   if (room) {
     dchannel = guild.channels.cache.get(room.channelId)! as TextChannel
 
+    if (!dchannel) {
+      dchannel = await guild.channels.create({
+        name: `${roomType}-${roomId}`,
+        type: ChannelType.GuildText,
+        parent: discordParentChannelId,
+        permissionOverwrites: [
+          {
+            id: shared.webhookChannel.role_staff,
+            allow: ["ViewChannel", "ReadMessageHistory"],
+            deny: ["SendMessages"]
+          }
+        ]
+      })
+    }
+
     const webhooks = await dchannel.fetchWebhooks()
     const oldWebhook = webhooks.find((k) => k.id === room!.webhookId)
 
@@ -103,7 +118,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
       dwebhook = await dchannel.createWebhook({ name: `${orderExists ? "Order" : "Support"} ${roomId}` })
     }
 
-    await RoomModel.updateOne({ id: roomId }, { $set: { latestChatId: chatId, updatedAt: now } })
+    await RoomModel.updateOne({ id: roomId }, { $set: { latestChatId: chatId, channelId: dchannel.id, webhookId: dwebhook.id, updatedAt: now } })
   } else {
     if (guild && bot.ws.status === 0) {
       const channelCreated = await guild.channels.create({
@@ -158,23 +173,15 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     dwebhook.send(webhookData)
   }
 
-  // if (channelId !== "none") {
-  //   webhook(channelId, {
-  //     author: { name: uid },
-  //     description: text || (filename ? `File: ${filename}` : "-"),
-  //     color: Colors.Blurple,
-  //     ts: true
-  //   })
-  // }
-
-  const supportIds = sockets.getUserIds("support")
+  const supportIds = sockets.getUserIds("staff")
   const recipients = new Set<string>([room.userId, ...supportIds])
 
   const socketPayload = {
+    ...createdMessage.toObject(),
     tempId: s.tempId,
     roomId,
     roomType: room.type,
-    message: createdMessage.toObject()
+    isSent: true
   }
 
   for (const targetId of recipients) {

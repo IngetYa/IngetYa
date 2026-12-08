@@ -3,6 +3,7 @@ import type { IMessage } from "@/types/ServiceTypes"
 export interface IMessageUser extends IMessage {
   userName: string
   isSent?: boolean
+  tempId?: string
 }
 
 export interface IMessagePaginatedMeta {

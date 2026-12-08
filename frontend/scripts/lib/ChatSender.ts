@@ -26,7 +26,6 @@ async function UploadFile(s: QueueMessage): Promise<string | null> {
   }
 
   if (!getPresign.ok) {
-    console.log(getPresign)
     return null
   }
 
@@ -41,8 +40,6 @@ async function UploadFile(s: QueueMessage): Promise<string | null> {
       },
       body: s.file
     })
-
-    console.log(uploadRes)
 
     if (uploadRes.ok) return fileKey
     return null
