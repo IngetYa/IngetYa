@@ -447,8 +447,12 @@
     "id": "Konsultasi",
     "en": "Consult with us"
   },
+  "order_plan": {
+    "id": "Obrolin Rencana",
+    "en": "Talk With Us"
+  },
   "order_your_order": {
-    "id": "Edit",
+    "id": "Edit Data",
     "en": "Customize"
   },
   "order_pay_now": {
@@ -466,6 +470,54 @@
   "order_find_404_reset": {
     "id": "Reset Pencarian",
     "en": "Reset Search"
+  },
+  "label_order_slug": {
+    "id": "Slug (URL Unik)",
+    "en": "Slug (Unique URL)"
+  },
+  "placeholder_order_slug": {
+    "id": "beni-dan-luna",
+    "en": "luna-and-benny"
+  },
+  "alert_order_slug_invalid": {
+    "id": "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung (-).",
+    "en": "Slug can only contain lowercase letters, numbers, and hyphens (-)."
+  },
+  "label_order_event_date": {
+    "id": "Tanggal Acara",
+    "en": "Event Date"
+  },
+  "label_order_event_time": {
+    "id": "Waktu Acara",
+    "en": "Event Time"
+  },
+  "label_order_btn_date": {
+    "id": "Pilih Tanggal",
+    "en": "Event Date"
+  },
+  "label_order_btn_time": {
+    "id": "Pilih Waktu",
+    "en": "Event Time"
+  },
+  "order_assets_title": {
+    "id": "Galeri Foto, Video, dan Audio",
+    "en": "Media Gallery"
+  },
+  "order_assets_desc": {
+    "id": "Kelola foto, musik, galeri, dan aset undangan kamu.",
+    "en": "Manage your photos, music, gallery, and invitation assets."
+  },
+  "order_assets_open": {
+    "id": "Buka Portal",
+    "en": "Open Portal"
+  },
+  "btn_order_save": {
+    "id": "SIMPAN PERUBAHAN",
+    "en": "SAVE CHANGES"
+  },
+  "order_edit_saved": {
+    "id": "Perubahan order berhasil disimpan",
+    "en": "Order changes saved"
   },
   "bill_search_text": {
     "id": "Cari ID atau nama pesanan..",

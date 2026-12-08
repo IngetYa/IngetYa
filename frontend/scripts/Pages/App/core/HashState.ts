@@ -35,16 +35,17 @@ export function getState(older: IStackHierarchy, newer: IStackHierarchy): STATEN
 
     if (newSection === "pay") return STATENUM.FORWARD
 
-    if (oldSection === "talk") {
-      if (newSection === "talk") return STATENUM.REPLACE
+    if (oldSection === "plan") {
+      if (newSection === "plan") return STATENUM.REPLACE
     }
 
-    if (newSection === "talk") return STATENUM.FORWARD
-    // if (oldSection === "edit") {
-    //   if (newSection === "edit") return STATENUM.REPLACE
-    // }
+    if (newSection === "plan") return STATENUM.FORWARD
 
-    // if (newSection === "edit") return STATENUM.FORWARD
+    if (oldSection === "customize") {
+      if (newSection === "customize") return STATENUM.REPLACE
+    }
+
+    if (newSection === "customize") return STATENUM.FORWARD
   }
 
   if (oldRoot === "bills") {

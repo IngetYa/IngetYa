@@ -149,10 +149,10 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            &.draft,
             &.published {
               background-color: v.$sgreen;
             }
+            &.draft,
             &.bundling {
               background-color: v.$cblue;
               color: v.$black;
@@ -180,6 +180,117 @@
       .List {
         grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
       }
+    }
+  }
+}
+
+.EditOrderForm {
+  .f {
+    .i {
+      .date-picker {
+        position: relative;
+        overflow: hidden;
+        background-color: rgba(v.$black, 0.8);
+        color: v.$btn-primary-text;
+        text-align: center;
+        padding: v.$medPadding;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+      .inp {
+        input[type="date"] {
+          width: 100%;
+          flex-grow: 1;
+          height: 100%;
+          border: none;
+          border-radius: v.$smallPadding;
+          padding: v.$medPadding;
+          background-color: v.$search-inp-bg;
+          &:focus {
+            border-color: v.$input-border-focus;
+            box-shadow: 0 0 0 2px v.$input-focus-ring;
+          }
+        }
+      }
+    }
+  }
+  .portal-assets-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$medPadding;
+    width: 100%;
+    padding: v.$medPadding v.$bigPadding;
+    border-radius: 14px;
+    text-decoration: none;
+    color: v.$text-primary;
+    background-color: v.$search-inp-bg;
+    background-position: center center;
+    background-repeat: repeat;
+    background-image: url("./abstracts/mosaic-seamless.webp");
+    border: 1px solid rgba(v.$primary, 0.3);
+    box-shadow: v.$glass-shadow, v.$glass-inset;
+    cursor: pointer;
+    &:hover {
+      border-color: rgba(v.$primary, 0.55);
+    }
+    .portal-assets-left {
+      display: flex;
+      align-items: center;
+      gap: v.$medPadding;
+      min-width: 0;
+      flex-grow: 1;
+      .portal-assets-icon {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background-color: v.$primary;
+        color: v.$white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+      .portal-assets-meta {
+        min-width: 0;
+        .portal-assets-title {
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: v.$text-primary;
+        }
+        .portal-assets-desc {
+          font-size: 0.75rem;
+          color: v.$text-secondary;
+          line-height: 1.35;
+          margin-top: 2px;
+        }
+        .portal-assets-path {
+          display: inline-block;
+          margin-top: 4px;
+          padding: 2px 8px;
+          border-radius: 6px;
+          background-color: rgba(v.$black, 0.06);
+          font-size: 0.7rem;
+          font-weight: 600;
+          color: v.$primary-dark;
+        }
+      }
+    }
+    .portal-assets-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: v.$smallPadding v.$medPadding;
+      border-radius: 10px;
+      background-color: v.$btn-primary-bg;
+      color: v.$btn-primary-text;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
   }
 }

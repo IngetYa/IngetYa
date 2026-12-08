@@ -16,6 +16,7 @@ import type { IOrder } from "@/types/ServiceTypes"
 import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
 import { Colors } from "@/core/Colors"
 import { ChatPanel } from "../Components/Chats/ChatPanel"
+import { EditForm } from "../Components/Orders/EditForm"
 
 export class Orders implements IPrimary {
   private el!: HTMLDivElement
@@ -37,6 +38,7 @@ export class Orders implements IPrimary {
 
   private bill?: Bill
   private ChatPanel?: ChatPanel
+  private EditForm?: EditForm
 
   private contexts: OrderContext[] = []
 
@@ -173,10 +175,21 @@ export class Orders implements IPrimary {
       this.hide(false)
       await this.ChatPanel.destroy()
     }
+    if (this.ChatPanel) {
+      this.king.tabs.hide(false)
+      this.hide(false)
+      await this.ChatPanel.destroy()
+    }
+
+    if (this.EditForm) {
+      this.king.tabs.hide(false)
+      this.hide(false)
+      await this.EditForm.destroy()
+    }
 
     if (!section) return
 
-    if (section === "talk") {
+    if (section === "plan") {
       if (!sub) return
 
       await this.startChatPanel(sub)
@@ -184,6 +197,10 @@ export class Orders implements IPrimary {
       if (!sub) return
 
       await this.startBill(sub)
+    } else if (section === "customize") {
+      if (!sub) return
+
+      await this.startEditForm(sub)
     }
   }
 
@@ -229,6 +246,27 @@ export class Orders implements IPrimary {
 
   setChatPanel(chatPanel?: ChatPanel) {
     this.ChatPanel = chatPanel
+  }
+
+  private async startEditForm(sub: string): Promise<void> {
+    const orderData = db.orders.find(sub)
+
+    if (!orderData || orderData.userId !== db.me.id) return
+
+    this.hide()
+    this.king.tabs.hide()
+
+    const editForm = new EditForm({ manager: this.manager, order: orderData, orders: this })
+
+    this.setEditForm(editForm)
+
+    eroot().append(editForm.html)
+
+    await waittime()
+  }
+
+  setEditForm(editForm?: EditForm) {
+    this.EditForm = editForm
   }
 
   async startContext(sub: string, e: PointerEvent): Promise<void> {

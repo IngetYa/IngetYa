@@ -3,6 +3,7 @@ import { iform } from "./iform"
 import { eroot, futor, kel } from "@/core/kel"
 import { lang } from "@/core/languages"
 import waittime from "@/lib/waittime"
+import { pickerAbort } from "@/lib/DateTimePicker"
 
 // JUJUR DEFAULT ALERT/CONFIRM/PROMPT AGAK KEK ANJING
 // JADINYA CUMA BIKIN SWEETALERT ALA-ALA, KEARIFAN LOKALL
@@ -473,4 +474,5 @@ export function formAbort(): void {
     _onFormAbort()
     _onFormAbort = undefined
   }
+  pickerAbort()
 }

@@ -35,7 +35,11 @@ export const HashList: IHashItem[] = [
         childType: "id"
       },
       {
-        hash: "talk",
+        hash: "plan",
+        childType: "id"
+      },
+      {
+        hash: "customize",
         childType: "id"
       }
     ]

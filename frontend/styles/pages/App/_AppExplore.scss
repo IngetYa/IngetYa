@@ -191,10 +191,10 @@
     background-color: v.$accent-gold;
     color: v.$btn-primary-text;
     margin-bottom: v.$medPadding;
-    &.draft,
     &.published {
       background-color: v.$sgreen;
     }
+    &.draft,
     &.bundling {
       background-color: v.$cblue;
       color: v.$black;

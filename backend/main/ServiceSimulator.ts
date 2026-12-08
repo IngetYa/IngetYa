@@ -63,7 +63,7 @@ export async function SimulateOrder(uid: string, s: IOrderData): Promise<IResTem
     package: s.orderPackage,
     guests: s.orderGuest,
     addOns: s.orderBook ? ["book-1"] : undefined,
-    status: "bundling",
+    status: "draft",
     createdAt: now,
     expiresAt: expiry
   }

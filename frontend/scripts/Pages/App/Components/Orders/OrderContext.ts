@@ -164,7 +164,7 @@ export class OrderContext {
 
   private writeBtnChat(field: HTMLDivElement): void {
     const btn = kel("div", "btn menu btn-chat")
-    btn.innerHTML = `<i class="fal fa-comment-dots fa-fw"></i> ${lang("order_chat_admin")}`
+    btn.innerHTML = `<i class="fal fa-comment-dots fa-fw"></i> ${lang("order_plan")}`
 
     this._actionCaches.push(
       SetRipple(btn, {
@@ -172,7 +172,7 @@ export class OrderContext {
           if (this.manager.busy) return
           if (this.orders.locked) return
 
-          this.manager.next({ path: `#orders/talk/${this.order.id}` })
+          this.manager.next({ path: `#orders/plan/${this.order.id}` })
         }
       })
     )
@@ -208,7 +208,16 @@ export class OrderContext {
     const btn = kel("div", "btn menu btn-modify")
     btn.innerHTML = `<i class="fal fa-pen-to-square fa-fw"></i> ${lang("order_your_order")}`
 
-    this._actionCaches.push(SetRipple(btn))
+    this._actionCaches.push(
+      SetRipple(btn, {
+        run: async () => {
+          if (this.manager.busy) return
+          if (this.orders.locked) return
+
+          this.manager.next({ path: `#orders/customize/${this.order.id}` })
+        }
+      })
+    )
 
     field.append(btn)
   }

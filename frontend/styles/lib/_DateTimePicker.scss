@@ -1,0 +1,151 @@
+@use "../core/constants" as v;
+
+.dtp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: v.$bigPadding;
+  background-color: rgba(v.$black, 0.35);
+
+  .dtp-card {
+    width: 100%;
+    max-width: 340px;
+    background-color: v.$card-bg;
+    border: 1px solid v.$card-border;
+    border-radius: 16px;
+    box-shadow: v.$glass-shadow, v.$glass-inset;
+    padding: v.$bigPadding;
+    user-select: none;
+    animation: modal_in 0.2s;
+    .dtp-headers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      padding-bottom: v.$medPadding;
+
+      .dtp-header-cell {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: v.$text-secondary;
+      }
+    }
+
+    .dtp-wheels {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 200px;
+      overflow: hidden;
+
+      .dtp-highlight {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 40px;
+        transform: translateY(-50%);
+        background-color: v.$primary-light;
+        border-radius: 10px;
+        background-position: center center;
+        background-repeat: repeat;
+        background-image: url("../abstracts/mosaic-seamless.webp");
+        border: 1px solid v.$card-border;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .dtp-fade-top,
+      .dtp-fade-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 76px;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .dtp-fade-top {
+        top: 0;
+        background: linear-gradient(to bottom, v.$card-bg 10%, rgba(v.$card-bg, 0) 100%);
+      }
+
+      .dtp-fade-bottom {
+        bottom: 0;
+        background: linear-gradient(to top, v.$card-bg 10%, rgba(v.$card-bg, 0) 100%);
+      }
+
+      .dtp-col {
+        position: relative;
+        z-index: 1;
+        height: 200px;
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        .dtp-spacer {
+          height: 80px;
+          flex-shrink: 0;
+        }
+
+        .dtp-item {
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.92rem;
+          font-weight: 500;
+          color: v.$text-muted;
+          cursor: pointer;
+          transition:
+            color 0.15s ease,
+            font-weight 0.15s ease;
+
+          &.active {
+            color: v.$primary;
+            font-weight: 700;
+          }
+        }
+      }
+    }
+
+    .dtp-footer {
+      margin-top: v.$medPadding;
+      padding-top: v.$medPadding;
+      border-top: 1px solid v.$card-border;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: v.$smallPadding + 3px;
+
+      .dtp-btn {
+        position: relative;
+        overflow: hidden;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: v.$btn-primary-text;
+        &.dtp-btn-cancel {
+          background-color: v.$black;
+        }
+        &.dtp-btn-set {
+          background-color: v.$btn-primary-bg;
+        }
+      }
+    }
+  }
+
+  &.out {
+    .dtp-card {
+      animation: modal_out 0.2s forwards;
+    }
+  }
+}
