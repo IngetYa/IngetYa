@@ -45,7 +45,8 @@ export interface IDatePickerOptions {
 }
 
 export interface ITimePickerOptions {
-  initial?: { hours: number; minutes: number; seconds: number } | string
+  initial?: { hours: number; minutes: number; seconds?: number } | string
+  useSecond?: boolean
   labels?: {
     hours?: string
     minute?: string
@@ -348,6 +349,8 @@ export class TimePicker {
 
   async open(): Promise<ITimeValue | null> {
     return await new Promise((resolve) => {
+      const useSecond = Boolean(this.options.useSecond)
+
       let initHours = 0
       let initMinutes = 0
       let initSeconds = 0
@@ -356,11 +359,11 @@ export class TimePicker {
         const [h, m, s] = this.options.initial.split(":").map((v) => Number(v.trim()) || 0)
         initHours = Math.min(23, Math.max(0, h))
         initMinutes = Math.min(59, Math.max(0, m))
-        initSeconds = Math.min(59, Math.max(0, s))
+        initSeconds = useSecond ? Math.min(59, Math.max(0, s)) : 0
       } else if (this.options.initial && typeof this.options.initial === "object") {
         initHours = Math.min(23, Math.max(0, this.options.initial.hours))
         initMinutes = Math.min(59, Math.max(0, this.options.initial.minutes))
-        initSeconds = Math.min(59, Math.max(0, this.options.initial.seconds))
+        initSeconds = useSecond ? Math.min(59, Math.max(0, this.options.initial.seconds || 0)) : 0
       }
 
       const hours = Array.from({ length: 24 }, (_, i) => i)
@@ -368,13 +371,13 @@ export class TimePicker {
       const seconds = Array.from({ length: 60 }, (_, i) => i)
 
       const overlay = kel("div", "dtp-overlay")
-      const card = kel("div", "dtp-card")
+      const card = kel("div", useSecond ? "dtp-card" : "dtp-card two-cols")
 
       const headers = kel("div", "dtp-headers")
       headers.innerHTML = `
         <div class="dtp-header-cell">${this.options.labels?.hours || "Hours"}</div>
         <div class="dtp-header-cell">${this.options.labels?.minute || "Minute"}</div>
-        <div class="dtp-header-cell">${this.options.labels?.second || "Second"}</div>`
+        ${useSecond ? `<div class="dtp-header-cell">${this.options.labels?.second || "Second"}</div>` : ""}`
 
       const wheels = kel("div", "dtp-wheels")
       const highlight = kel("div", "dtp-highlight")
@@ -383,9 +386,10 @@ export class TimePicker {
 
       const hourCol = createWheelColumn(hours, initHours, (v) => pad2(v))
       const minuteCol = createWheelColumn(minutes, initMinutes, (v) => pad2(v))
-      const secondCol = createWheelColumn(seconds, initSeconds, (v) => pad2(v))
+      const secondCol = useSecond ? createWheelColumn(seconds, initSeconds, (v) => pad2(v)) : undefined
 
-      wheels.append(highlight, fadeTop, fadeBottom, hourCol.el, minuteCol.el, secondCol.el)
+      wheels.append(highlight, fadeTop, fadeBottom, hourCol.el, minuteCol.el)
+      if (secondCol) wheels.append(secondCol.el)
 
       const footer = kel("div", "dtp-footer")
       const btnCancel = kel("button", "dtp-btn dtp-btn-cancel")
@@ -407,7 +411,7 @@ export class TimePicker {
         _onPickerAbort = undefined
         hourCol.destroy()
         minuteCol.destroy()
-        secondCol.destroy()
+        secondCol?.destroy()
         overlay.classList.add("out")
         await waittime(180)
         overlay.remove()
@@ -424,13 +428,13 @@ export class TimePicker {
       btnSet.onclick = () => {
         const h = hourCol.getValue()
         const m = minuteCol.getValue()
-        const s = secondCol.getValue()
+        const s = useSecond && secondCol ? secondCol.getValue() : 0
         close({
           hours: h,
           minutes: m,
           seconds: s,
           formatted: `${pad2(h)}:${pad2(m)}:${pad2(s)}`,
-          display: `${pad2(h)} : ${pad2(m)} : ${pad2(s)}`
+          display: useSecond ? `${pad2(h)} : ${pad2(m)} : ${pad2(s)}` : `${pad2(h)} : ${pad2(m)}`
         })
       }
 

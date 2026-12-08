@@ -12,6 +12,7 @@ import { doTell } from "@/lib/tell"
 import xhr from "@/lib/xhr"
 import { pickDate, pickerAbort, pickTime } from "@/lib/DateTimePicker"
 import sdate from "@/lib/sdate"
+import db from "../../data/db"
 
 const slugRegex = /^[a-z0-9-]+$/
 
@@ -44,6 +45,7 @@ export class EditForm {
     this.writeValues()
     this.btnBackListener()
     this.portalAssetsListener()
+    this.portalPlanListener()
     this.dateTimePickerListener()
     this.formListener()
   }
@@ -53,6 +55,8 @@ export class EditForm {
 
     const assetsPath = `/x/orders/folder/${encodeURIComponent(this.order.id)}`
 
+    const planPath = `#orders/plan/${encodeURIComponent(this.order.id)}`
+
     this.el.innerHTML = `
     <div class="AppMain-Box">
       <div class="Header">
@@ -61,7 +65,7 @@ export class EditForm {
             <i class="far fa-arrow-left fa-fw"></i>
           </div>
           <div class="Title">
-            <h1><i class="fajdr fa-pen-to-square"></i> ${lang("order_your_order")}</h1>
+            <h1><i class="fadr fa-pen-to-square"></i> ${lang("order_your_order")}</h1>
           </div>
         </div>
       </div>
@@ -71,7 +75,24 @@ export class EditForm {
           <div class="box">
 
             <div class="f">
-              <a href="${assetsPath}" target="_blank" rel="noopener noreferrer" class="portal-assets-card">
+              <a href="${planPath}" class="portal-assets-card portal-action-plan">
+                <div class="portal-assets-left">
+                  <div class="portal-assets-icon">
+                    <i class="fa-jelly-duo fa-regular fa-paper-plane"></i>
+                  </div>
+                  <div class="portal-assets-meta">
+                    <div class="portal-assets-title">${lang("order_plan_title")}</div>
+                    <div class="portal-assets-desc">${lang("order_plan_desc")}</div>
+                  </div>
+                </div>
+                <div class="portal-assets-cta">
+                  <span>${lang("order_plan_open")}</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="f">
+              <a href="${assetsPath}" target="_blank" rel="noopener noreferrer" class="portal-assets-card portal-action-assets">
                 <div class="portal-assets-left">
                   <div class="portal-assets-icon">
                     <i class="fadr fa-folder-open"></i>
@@ -198,13 +219,20 @@ export class EditForm {
   private dateTimePickerListener(): void {
     const btnDate = futor(".btn-pick-date", this.el)
     const dateRipple = SetRipple(btnDate, {
-      color: Colors.primaryDark,
+      color: Colors.yellow,
       run: async () => {
         if (this.locked || this.manager.busy) return
         this.locked = true
 
         const initial = this.selectedDate ? new Date(`${this.selectedDate}T00:00:00`) : undefined
-        const picked = await pickDate({ initial })
+        const picked = await pickDate({
+          initial,
+          labels: {
+            year: lang("dt_year"),
+            month: lang("dt_month"),
+            day: lang("dt_day")
+          }
+        })
         if (picked) {
           this.selectedDate = picked.formatted
           this.updateEventDateDisplay()
@@ -217,12 +245,18 @@ export class EditForm {
 
     const btnTime = futor(".btn-pick-time", this.el)
     const timeRipple = SetRipple(btnTime, {
-      color: Colors.primaryDark,
+      color: Colors.yellow,
       run: async () => {
         if (this.locked || this.manager.busy) return
         this.locked = true
 
-        const picked = await pickTime({ initial: this.selectedTime })
+        const picked = await pickTime({
+          initial: this.selectedTime,
+          labels: {
+            hours: lang("dt_hours"),
+            minute: lang("dt_minutes")
+          }
+        })
         if (picked) {
           if (!this.selectedDate) {
             const now = new Date()
@@ -242,13 +276,29 @@ export class EditForm {
   }
 
   private portalAssetsListener(): void {
-    const portalLink = futor(".portal-assets-card", this.el, "a")
+    const portalLink = futor(".portal-action-assets", this.el, "a")
     const ripple = SetRipple(portalLink, {
       color: Colors.primaryDark,
       run: async () => {
         if (this.locked || this.manager.busy) return
         await waittime(120)
         window.open(`/x/orders/folder/${encodeURIComponent(this.order.id)}`, "_blank", "noopener,noreferrer")
+      }
+    })
+
+    this._rippleCaches.push(ripple)
+  }
+
+  private portalPlanListener(): void {
+    const portalLink = futor(".portal-action-plan", this.el, "a")
+    const ripple = SetRipple(portalLink, {
+      color: Colors.primaryDark,
+      run: async () => {
+        if (this.locked || this.manager.busy) return
+        await waittime(120)
+        history.back()
+        await waittime()
+        window.location.href = `#orders/plan/${encodeURIComponent(this.order.id)}`
       }
     })
 
@@ -298,7 +348,11 @@ export class EditForm {
       this.order.slug = slug || undefined
       this.order.eventDate = eventDateValue ? new Date(eventDateValue) : undefined
 
+      db.orders.update(this.order)
+      this.orders.updateOrders(this.order)
+
       doTell(lang("order_edit_saved"), "jelly-duo regular check")
+
       this.locked = false
       this.goHistoryBack()
     }

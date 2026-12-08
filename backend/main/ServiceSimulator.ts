@@ -11,6 +11,8 @@ import { IBill, IOrder } from "#types/ServiceTypes"
 import { Colors } from "discord.js"
 import { getTotalPrice } from "./OrderCommon"
 import { webhook } from "./webhook/webhook"
+import { createPublicDriveFolder } from "#core/drive"
+import cfg from "#cfg"
 
 export async function SimulateOrder(uid: string, s: IOrderData): Promise<IResTemp> {
   const product = await ProductModel.findOne({ id: s.orderProduct }).lean()
@@ -54,6 +56,8 @@ export async function SimulateOrder(uid: string, s: IOrderData): Promise<IResTem
 
   const orderName = s.orderName
 
+  const orderDrive = await createPublicDriveFolder({ folderName: `IngetYa-Order-${orderId}`, parentFolderId: cfg.DRIVE_PARENT_ID })
+
   const orderData: IOrder = {
     name: !orderName || orderName.length > 100 ? `Order ${orderId}` : orderName.trim(),
     userId: uid,
@@ -64,6 +68,7 @@ export async function SimulateOrder(uid: string, s: IOrderData): Promise<IResTem
     guests: s.orderGuest,
     addOns: s.orderBook ? ["book-1"] : undefined,
     status: "draft",
+    driveUrl: orderDrive?.webViewLink,
     createdAt: now,
     expiresAt: expiry
   }

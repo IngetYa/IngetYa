@@ -14,6 +14,7 @@ import { Cart } from "../Components/Explore/Cart"
 import { genStringId } from "@/lib/gen"
 import { ChatPanel } from "../Components/Chats/ChatPanel"
 import { type IRippleReturn } from "@/lib/Ripple"
+import type { IAny } from "@/types/LibTypes"
 
 function loadingCard(): HTMLDivElement {
   const item = kel("div", "item")
@@ -210,7 +211,7 @@ export class Explore implements IPrimary {
 
     const roomName = lang("chat_tab_consult")
 
-    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName })
+    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName, roomType: "support" })
 
     this.setChatPanel(chatPanel)
 
@@ -282,6 +283,8 @@ export class Explore implements IPrimary {
       if (context) await context.destroy()
     }
   }
+
+  updateSocket(msg: IAny): void {}
 
   async hide(status: boolean = true): Promise<void> {
     if (status) {

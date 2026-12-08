@@ -1,19 +1,21 @@
 import cfg from "#cfg"
 import feeData from "#data/FeeData.json"
 import priceDetail from "#data/PriceDetail.json"
-import { isProd, rNumber, toCurrency } from "#lib/gen"
+import { rNumber, toCurrency } from "#lib/gen"
 import logger from "#lib/logger"
 import xhr from "#lib/xhr"
 import { getTotalPrice } from "#main/OrderCommon"
 import { SimulateOrder } from "#main/ServiceSimulator"
+import { sockets } from "#main/Sockets"
 import { webhook } from "#main/webhook/webhook"
+import { zender } from "#main/Zender"
 import BillModel from "#models/BillModel"
 import OrderModel from "#models/OrderModel"
 import ProductModel from "#models/ProductModel"
 import { IMidtransTransferAccept, IPaymentOptions } from "#types/BillTypes"
-import { IAny, IResTemp } from "#types/LibTypes"
+import { IAny, IResponse, IResTemp } from "#types/LibTypes"
 import { IBankFee, IOrderData, IPriceDetail } from "#types/PaymentTypes"
-import { IBill, IOrder } from "#types/ServiceTypes"
+import { IBill, IOrder, ITransactionStatus } from "#types/ServiceTypes"
 import { Colors } from "discord.js"
 
 interface IMidtransRequest {
@@ -31,6 +33,16 @@ function encodeMidtrans(): IMidtransRequest {
   const url = `https://${api}/v2`
 
   return { url, authorization }
+}
+
+export async function getDriveFolder(uid: string, orderId?: string): Promise<string | null> {
+  if (!orderId) return null
+
+  const order = await OrderModel.findOne({ userId: uid, id: orderId }, { driveUrl: 1 }).lean()
+
+  if (!order || !order.driveUrl) return null
+
+  return order.driveUrl
 }
 
 export async function hasOrderLimit(uid: string): Promise<boolean> {
@@ -52,7 +64,7 @@ export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp>
   if (s.orderBook && typeof s.orderBook !== "string") return { status: 404 }
   if (s.orderName && typeof s.orderName !== "string") return { status: 404 }
 
-  if (!isProd) {
+  if (!cfg.USE_MIDTRANS) {
     return await SimulateOrder(uid, s)
   }
 
@@ -204,8 +216,107 @@ export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp>
   return { status: 200, data: { order: orderData, bill: billData } }
 }
 
+export async function updateOrder(uid: string, orderId: string, s: Partial<IOrder>): Promise<IResTemp> {
+  const isStringName = typeof s.name === "string"
+  const isStringSlug = typeof s.slug === "string"
+  const isStringDate = typeof s.eventDate === "string"
+
+  if (!isStringDate && !isStringSlug && !isStringName) return { status: 200 }
+
+  const order = await OrderModel.findOne({ id: orderId, userId: uid })
+
+  if (!order) return { status: 404 }
+
+  if (s.name) {
+    order.name = s.name.trim()
+  }
+
+  if (s.eventDate) {
+    order.eventDate = s.eventDate
+  }
+
+  order.slug = s.slug?.trim()
+
+  await order.save()
+
+  return { status: 200 }
+}
+
 export async function getUserOrdersDetail(uid: string): Promise<IResTemp> {
   const orders = await OrderModel.find({ userId: uid }).lean()
 
   return { status: 200, data: orders }
+}
+
+async function VerifyOrder(s: Partial<IBill>): Promise<IResponse> {
+  const midtransObj = encodeMidtrans()
+
+  const verify = await xhr.get(`${midtransObj.url}/${s.order_id}/status`, `Basic ${midtransObj.authorization}`)
+
+  if (verify.error || verify.errors) {
+    return { status: 404, code: "not_found", msg: "Order Not Found", ok: false }
+  }
+
+  return { ...verify, ok: true }
+}
+
+export async function OrderNotification(s: Partial<IBill>, isOrderProd?: boolean): Promise<IResTemp> {
+  const requiredKeys = ["order_id", "transaction_status"]
+  const isChargeValid = requiredKeys.every((itm) => Object.keys(s).some((k) => itm === k))
+
+  if (!isChargeValid) {
+    return { status: 500, code: "internal_server_error" }
+  }
+
+  if (isOrderProd) {
+    const isVerified = await VerifyOrder(s)
+    if (!isVerified.ok) {
+      return { status: 404, code: "not_found", msg: "Bill Not Found" }
+    }
+
+    Object.assign(s, isVerified)
+  }
+
+  const oldBillData = await BillModel.exists({ orderId: s.order_id })
+
+  if (!oldBillData) {
+    return { status: 404, code: "not_found", msg: "Order Not Found" }
+  }
+
+  const updatedBill = await BillModel.findOneAndUpdate({ orderId: s.order_id }, { $set: s }, { returnDocument: "after" }).lean()
+
+  const userId = updatedBill!.userId
+
+  const supportIds = sockets.getUserIds("staff")
+  const recipients = new Set<string>([userId, ...supportIds])
+
+  for (const targetId of recipients) {
+    zender("system", targetId, "bill_update", { ...updatedBill })
+  }
+
+  const order = await OrderModel.findOne({ id: s.order_id })
+
+  if (!order) {
+    return { status: 200, code: "Ok" }
+  }
+
+  const failStatus: ITransactionStatus[] = ["cancel", "deny", "expire", "failure"]
+
+  if (failStatus.some((k) => k === s.transaction_status)) {
+    if (order.status !== "draft" && order.status !== "published") {
+      order.status = "expired"
+    }
+  } else if (s.transaction_status === "settlement") {
+    if (order.status !== "published") {
+      order.status = "draft"
+    }
+  }
+
+  await order.save()
+
+  for (const targetId of recipients) {
+    zender("system", targetId, "order_update", { ...order.toJSON() })
+  }
+
+  return { status: 200, code: "Ok" }
 }

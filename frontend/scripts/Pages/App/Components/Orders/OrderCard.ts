@@ -78,6 +78,17 @@ export class OrderCard {
     this._rippleCaches.push(ripple)
   }
 
+  update(orderData: IOrder): void {
+    Object.assign(this.order, orderData)
+
+    const cardName = futor(".meta .name", this.el)
+    cardName.innerText = orderData.name
+
+    const cardStatus = futor(".meta .status", this.el)
+    cardStatus.className = `status ${orderData.status}`
+    cardStatus.innerText = lang("status_" + orderData.status)
+  }
+
   destroy(): void {
     this._rippleCaches.forEach((btn) => btn.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)

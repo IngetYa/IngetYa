@@ -15,12 +15,14 @@ import { sendChatMessage } from "@/lib/ChatSender"
 import { Orders } from "../../Tabs/Orders"
 import { Explore } from "../../Tabs/Explore"
 import { socket } from "@/core/Socket"
+import type { ChatRoomType } from "@/types/ServiceTypes"
 
 export interface IChatPanelConfig {
   parent: Chats | Orders | Explore
   roomId: string
   roomName: string
   manager: StateManager
+  roomType: ChatRoomType
 }
 
 export class ChatPanel {
@@ -41,6 +43,8 @@ export class ChatPanel {
   private onLoaded?: () => void
 
   private roomId: string
+
+  private roomType: ChatRoomType
 
   private efield!: HTMLDivElement
   private eembed!: HTMLDivElement
@@ -65,6 +69,7 @@ export class ChatPanel {
     this.roomName = config.roomName
     this.parent = config.parent
     this.manager = config.manager
+    this.roomType = config.roomType
 
     this.panelId = genUniq("string") as string
 
@@ -261,6 +266,9 @@ export class ChatPanel {
 
     if (items.length < 1) {
       this.renderNoMessage()
+
+      if (this.roomType === "order") this.addHelperChat()
+
       return
     }
 
@@ -306,6 +314,23 @@ export class ChatPanel {
     this.list.push(card)
 
     this.efield.append(card.html)
+  }
+
+  addHelperChat(): void {
+    const textRaw = lang("chat_order_helper")
+
+    const text = textRaw.replace(/{user_name}/g, db.me.name)
+
+    this.updateChat({
+      createdAt: new Date(),
+      id: Date.now().toString(36),
+      readers: [],
+      roomId: this.roomId,
+      userId: "0000",
+      userName: "Staff Helper",
+      isSent: true,
+      text: text
+    })
   }
 
   private keyDown(e: KeyboardEvent): void {

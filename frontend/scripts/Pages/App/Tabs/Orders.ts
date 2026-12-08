@@ -17,6 +17,7 @@ import { SetRipple, type IRippleReturn } from "@/lib/Ripple"
 import { Colors } from "@/core/Colors"
 import { ChatPanel } from "../Components/Chats/ChatPanel"
 import { EditForm } from "../Components/Orders/EditForm"
+import type { IAny } from "@/types/LibTypes"
 
 export class Orders implements IPrimary {
   private el!: HTMLDivElement
@@ -235,7 +236,7 @@ export class Orders implements IPrimary {
 
     const roomName = orderData.name || `Order-${orderData.id}`
 
-    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName })
+    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName, roomType: orderData ? "order" : "support" })
 
     this.setChatPanel(chatPanel)
 
@@ -385,6 +386,22 @@ export class Orders implements IPrimary {
     return this.el
   }
 
+  private updateOrder(msg: IAny): void {
+    const orderCard = this.list.find((k) => k.id === msg.id)
+
+    if (!orderCard || orderCard instanceof OrderCard === false) return
+
+    orderCard.update(msg)
+  }
+
+  updateSocket(msg: IAny): void {
+    if (msg.type === "order_update") this.updateOrder(msg)
+
+    if (this.bill) {
+      this.bill.updateSocket(msg)
+    }
+  }
+
   async hide(status: boolean = true): Promise<void> {
     if (status) {
       this.el.classList.add("stackOut2")
@@ -398,6 +415,15 @@ export class Orders implements IPrimary {
     this.el.classList.remove("hide")
     await waittime()
     this.el.classList.remove("stackIn2")
+  }
+
+  updateOrders(...orders: IOrder[]): void {
+    for (const order of orders) {
+      const ecard = this.list.find((k) => k.id === order.id)
+      if (ecard instanceof OrderCard) {
+        ecard.update(order)
+      }
+    }
   }
 
   async destroy(anim?: string): Promise<void> {

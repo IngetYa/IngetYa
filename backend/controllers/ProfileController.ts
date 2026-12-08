@@ -37,7 +37,7 @@ export async function getUserData(uid: string): Promise<IResTemp> {
 
   const products = await ProductModel.find({ isActive: true }).lean()
 
-  const orders = await OrderModel.find({ userId: uid }).lean()
+  const orders = await OrderModel.find({ userId: uid }, { driveUrl: 0 }).lean()
 
   const bills = await BillModel.find({ userId: uid }).lean()
 

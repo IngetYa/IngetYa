@@ -35,6 +35,18 @@ export class OrdersAPI {
     }
   }
 
+  update(...orders: IOrder[]): void {
+    for (const order of orders) {
+      const orderIdx = this._data.findIndex((r) => r.id === order.id)
+
+      if (orderIdx === -1) {
+        this._data.push(order)
+      } else {
+        Object.assign(this._data[orderIdx], order)
+      }
+    }
+  }
+
   get size(): number {
     return this._data.length
   }

@@ -143,6 +143,10 @@
     "id": "Gausah ragu buat tanya-tanya, diskusi, atau ngasih permintaan khusus ya. IngetYa siap bantu kamu!",
     "en": "Feel free to ask any questions, share ideas, or send a special request. Our team is ready to help!"
   },
+  "chat_order_helper": {
+    "id": "Hai, {user_name}! Ada yang mau diobrolin dengan orderan ini? Mau ganti nama, sambutan, foto, video, atau hal lainnya? Tanyain aja di sini!",
+    "en": "Hi, {user_name}! Is there anything you'd like to discuss regarding your order? Want to change the name, greeting, photo, video, or anything else? Just ask here!"
+  },
   "chat_consult_title": {
     "id": "Belum ada yang diobrolin",
     "en": "No conversations yet"
@@ -492,12 +496,48 @@
     "en": "Event Time"
   },
   "label_order_btn_date": {
-    "id": "Pilih Tanggal",
-    "en": "Event Date"
+    "id": "Edit Tanggal",
+    "en": "Edit Date"
   },
   "label_order_btn_time": {
-    "id": "Pilih Waktu",
-    "en": "Event Time"
+    "id": "Edit Waktu",
+    "en": "Edit Time"
+  },
+  "dt_year": {
+    "id": "Tahun",
+    "en": "Year"
+  },
+  "dt_month": {
+    "id": "Bulan",
+    "en": "Month"
+  },
+  "dt_day": {
+    "id": "Tanggal",
+    "en": "Day"
+  },
+  "dt_hours": {
+    "id": "Jam",
+    "en": "Hours"
+  },
+  "dt_minutes": {
+    "id": "Menit",
+    "en": "Minutes"
+  },
+  "dt_second": {
+    "id": "Detik",
+    "en": "Second"
+  },
+  "order_plan_title": {
+    "id": "Kirim Data Mempelai, Perencanaan, dan Lainnya",
+    "en": "Send Groom Data, Customization Plan, etc"
+  },
+  "order_plan_desc": {
+    "id": "Atur perencanaan dan modifikasi undangan dengan langsung bicarakan bareng tim IngetYa",
+    "en": "Arrange the planning and modifications for the invitations by discussing them directly with the IngetYa team"
+  },
+  "order_plan_open": {
+    "id": "Bicarakan",
+    "en": "Let's Talk"
   },
   "order_assets_title": {
     "id": "Galeri Foto, Video, dan Audio",
@@ -516,7 +556,7 @@
     "en": "SAVE CHANGES"
   },
   "order_edit_saved": {
-    "id": "Perubahan order berhasil disimpan",
+    "id": "Data order tersimpan",
     "en": "Order changes saved"
   },
   "bill_search_text": {

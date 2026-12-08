@@ -41,6 +41,7 @@ export interface IOrder {
   guests: IGuests
   addOns?: AddOnIds[]
   status: OrderStatus
+  driveUrl?: string
   eventDate?: Date
   expiresAt: Date
   createdAt: Date

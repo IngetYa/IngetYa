@@ -13,11 +13,10 @@ import { chunkString, toCurrency } from "@/lib/gen"
 import sdate from "@/lib/sdate"
 import type { IPayment } from "@/types/PaymentTypes"
 import db from "../../data/db"
-import type { ILanguage } from "@/types/LibTypes"
+import type { IAny, ILanguage } from "@/types/LibTypes"
 import { createGuides } from "../PaymentSummary"
 import { doTell } from "@/lib/tell"
 import { copyToClipboard } from "@/core/navigators"
-import { socket } from "@/core/Socket"
 
 export interface BillConfig {
   manager: StateManager
@@ -62,7 +61,6 @@ export class Bill {
 
     this.createElement()
     this.btnBackListener()
-    this.onSocket()
     this.writeDue()
     this.writePaymentMeta()
     this.writePaymentGuides()
@@ -438,15 +436,15 @@ export class Bill {
     // if (data.disabled) return this.renderNotUsed()
   }
 
-  private onSocket(): void {
-    socket.addMessageListener("bill_update", "bill", (msg) => this.update(msg))
+  updateSocket(msg: IAny): void {
+    if (msg.type !== "bill_update") return
+
+    this.update(msg)
   }
 
   async destroy(): Promise<void> {
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
-
-    socket.removeMessageListener("bill_update", "bill")
 
     this.el.classList.add("out")
     this.el.onclick = null

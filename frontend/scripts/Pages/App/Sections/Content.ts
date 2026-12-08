@@ -10,6 +10,7 @@ import { Orders } from "../Tabs/Orders"
 import { Bills } from "../Tabs/Bills"
 import { Account } from "../Tabs/Account"
 import { Chats } from "../Tabs/SupportChats"
+import type { IAny } from "@/types/LibTypes"
 
 export interface IContentConfig {
   king: StackPrimary
@@ -105,7 +106,14 @@ export class Content {
     if (hierarchy) await sect.handleHistory(hierarchy)
   }
 
+  updateSocket(msg: IAny): void {
+    if (!this.sect) return
+
+    this.sect?.updateSocket(msg)
+  }
+
   async destroy(): Promise<void> {}
+
   get html(): HTMLDivElement {
     return this.el
   }

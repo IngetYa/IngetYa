@@ -34,7 +34,10 @@ export class CellRow {
 
   private createElement(): void {
     this.el = kel("tr")
+    this.reCreateCell()
+  }
 
+  private reCreateCell(): void {
     const status = this.bill.transaction_status
 
     this.el.innerHTML = `
@@ -63,6 +66,16 @@ export class CellRow {
 
   activate(status: boolean = true): void {
     this.el.classList[status ? "remove" : "add"]("hide")
+  }
+
+  updateBill(msg: IBill): void {
+    this.bill = msg
+    this.reCreateCell()
+  }
+
+  updateOrder(msg: IOrder): void {
+    this.order = msg
+    this.reCreateCell()
   }
 
   destroy(): void {

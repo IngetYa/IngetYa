@@ -36,6 +36,11 @@ export default {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "secret",
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "secret",
 
+  DRIVE_REFRESH_TOKEN: process.env.DRIVE_REFRESH_TOKEN ?? "secret",
+  DRIVE_PARENT_ID: process.env.DRIVE_PARENT_ID,
+  DRIVE_CLIENT_ID: process.env.DRIVE_CLIENT_ID ?? "secret",
+  DRIVE_CLIENT_SECRET: process.env.DRIVE_CLIENT_SECRET ?? "secret",
+
   S3_TOKEN: process.env.S3_TOKEN ?? "secret",
   S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID ?? "secret",
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY ?? "secret",

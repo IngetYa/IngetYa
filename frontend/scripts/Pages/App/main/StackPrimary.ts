@@ -4,6 +4,7 @@ import waittime from "@/lib/waittime"
 import { type IStackHierarchy } from "@/core/hierarchy"
 import { Content } from "../Sections/Content"
 import { Tabs } from "../Sections/Tabs"
+import type { IAny } from "@/types/LibTypes"
 
 export interface StackPrimaryConfig {
   stack: Stack
@@ -42,6 +43,10 @@ export class StackPrimary {
 
   async setContent(id: string, hierarchy: IStackHierarchy): Promise<void> {
     await this.content.update(id, hierarchy)
+  }
+
+  updateSocket(msg: IAny): void {
+    this.content.updateSocket(msg)
   }
 
   async hide(status: boolean = true): Promise<void> {

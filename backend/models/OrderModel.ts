@@ -16,6 +16,7 @@ const schema = new Schema(
     guests: { type: String, enum: ["guest-1", "guest-2", "guest-3", "guest-4"], required: true },
     addOns: { type: [String], enum: ["book-1"] },
     status: { type: String, enum: ["unpaid", "draft", "published", "paused", "expired", "bundling"], required: true },
+    driveUrl: { type: String },
     eventDate: { type: Date },
     createdAt: { type: Date, required: true, default: new Date() },
     expiresAt: { type: Date, required: true },

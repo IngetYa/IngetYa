@@ -187,6 +187,13 @@
 .EditOrderForm {
   .f {
     .i {
+      .btn-order-plan {
+        background-color: v.$btn-primary-bg;
+        color: v.$btn-primary-text;
+        width: fit-content;
+        padding: v.$medPadding;
+        border-radius: 10px;
+      }
       .date-picker {
         position: relative;
         overflow: hidden;

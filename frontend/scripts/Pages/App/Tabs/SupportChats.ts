@@ -14,6 +14,7 @@ import { StackPrimary } from "../main/StackPrimary"
 import type { IPrimaryConfig } from "../types/StackTypes"
 import { lang } from "@/core/languages"
 import { ChatPanel } from "../Components/Chats/ChatPanel"
+import type { IAny } from "@/types/LibTypes"
 
 export class Chats {
   private el!: HTMLDivElement
@@ -264,7 +265,7 @@ export class Chats {
 
     const roomName = convoData?.roomName || convoData?.userName || lang("chat_consult_room_name")
 
-    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName })
+    const chatPanel = new ChatPanel({ roomId: sub, parent: this, manager: this.manager, roomName, roomType: convoData?.roomType || "support" })
 
     this.setChatPanel(chatPanel)
 
@@ -331,6 +332,8 @@ export class Chats {
     this.list.forEach((card) => card.destroy())
     this.list.splice(0, this.list.length)
   }
+
+  updateSocket(msg: IAny): void {}
 
   async destroy(anim?: string): Promise<void> {
     this.isDestroyed = true

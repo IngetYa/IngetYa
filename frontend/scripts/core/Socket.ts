@@ -26,7 +26,6 @@ export class Socket {
     this.messageListener = (data) => {
       try {
         const msg = JSON.parse(data.data.toString())
-        console.log(msg)
 
         const msgType = msg.type
 
@@ -36,7 +35,7 @@ export class Socket {
           Object.keys(msgRecord).forEach((k) => msgRecord[k](msg))
         }
 
-        // this.messageMethods.forEach((msgHandler) => msgHandler(msg))
+        this.messageMethods.forEach((msgHandler) => msgHandler(msg))
       } catch (_err) {
         // console.error(err)
       }

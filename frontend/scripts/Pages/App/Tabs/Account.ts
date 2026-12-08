@@ -13,6 +13,7 @@ import { copyToClipboard } from "@/core/navigators"
 import { doTell } from "@/lib/tell"
 import xhr from "@/lib/xhr"
 import { LinkedAccounts } from "../Components/Account/LinkedAccounts"
+import type { IAny } from "@/types/LibTypes"
 
 export class Account implements IPrimary {
   private el!: HTMLDivElement
@@ -179,7 +180,7 @@ export class Account implements IPrimary {
 
     const inpLuna = futor("#account-luna", this.el, "input")
     const lunaData = db.me.data?.find((d) => d.provider === "luna")
-    inpLuna.value = lunaData?.externalId || db.me.luna || "-"
+    inpLuna.value = lunaData?.externalId || "-"
 
     const inpName = futor("#account-name", this.el, "input")
     inpName.value = db.me.name
@@ -262,7 +263,7 @@ export class Account implements IPrimary {
         if (this.manager.busy) return
         this.locked = true
 
-        const lunaId = db.me.data?.find((d) => d.provider === "luna")?.externalId || db.me.luna || ""
+        const lunaId = db.me.data?.find((d) => d.provider === "luna")?.externalId || ""
         if (!lunaId) {
           this.locked = false
           return
@@ -349,6 +350,8 @@ export class Account implements IPrimary {
   get html(): HTMLDivElement {
     return this.el
   }
+
+  updateSocket(_msg: IAny): void {}
 
   async destroy(anim?: string): Promise<void> {
     this.linkedAccounts.destroy()

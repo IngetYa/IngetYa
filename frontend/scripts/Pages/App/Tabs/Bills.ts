@@ -12,6 +12,7 @@ import { lang } from "@/core/languages"
 import { Bill } from "../Components/Bills/Bill"
 import { debounce, searchOrders } from "@/core/Search"
 import type { IBill } from "@/types/ServiceTypes"
+import type { IAny } from "@/types/LibTypes"
 
 export class Bills implements IPrimary {
   private el!: HTMLDivElement
@@ -212,6 +213,31 @@ export class Bills implements IPrimary {
   }
   get html(): HTMLDivElement {
     return this.el
+  }
+
+  private updateBill(msg: IAny): void {
+    const cellCard = this.list.find((k) => k.orderId === msg.order_id)
+
+    if (!cellCard || cellCard instanceof CellRow === false) return
+
+    cellCard.updateBill(msg)
+  }
+
+  private updateOrder(msg: IAny): void {
+    const cellCard = this.list.find((k) => k.orderId === msg.order_id)
+
+    if (!cellCard || cellCard instanceof CellRow === false) return
+
+    cellCard.updateOrder(msg)
+  }
+
+  updateSocket(msg: IAny): void {
+    if (msg.type === "bill_update") this.updateBill(msg)
+    if (msg.type === "order_update") this.updateOrder(msg)
+
+    if (this.bill) {
+      this.bill.updateSocket(msg)
+    }
   }
 
   async hide(status: boolean = true): Promise<void> {
