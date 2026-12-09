@@ -116,7 +116,7 @@ async function createProducts(uid: string): Promise<void> {
       previewUrl: "https://groovepublic.com/blog-olive-part-iii/?to=Guest+Name",
       price: 20000,
       templateId: "666",
-      updatedAt: new Date()
+      updatedAt: Date.now()
     },
     {
       id: `8${rNumber(3)}${productSize}`,
@@ -128,7 +128,7 @@ async function createProducts(uid: string): Promise<void> {
       previewUrl: "https://groovepublic.com/reverie/?to=Guest+Name",
       price: 21500,
       templateId: "667",
-      updatedAt: new Date()
+      updatedAt: Date.now()
     }
   ]
 
@@ -162,19 +162,19 @@ async function createBalance(): Promise<void> {
       type: "none",
       isRoot: true,
       isOrg: true,
-      createdAt: new Date()
+      createdAt: Date.now()
     },
     {
       amount: 0,
       type: "income",
       isRoot: true,
-      createdAt: new Date()
+      createdAt: Date.now()
     },
     {
       amount: 0,
       type: "expense",
       isRoot: true,
-      createdAt: new Date()
+      createdAt: Date.now()
     }
   )
 
@@ -192,7 +192,7 @@ async function createTransaction(uid: string): Promise<void> {
       name: "1 Uang Pegangan Pertama",
       desc: "Isi saldo organisasi pertama kali",
       id: rUid(),
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4),
+      timestamp: Date.now() - 1000 * 60 * 60 * 4,
       type: "income"
     },
     {
@@ -201,7 +201,7 @@ async function createTransaction(uid: string): Promise<void> {
       name: "2 Bayar tagihan VPS",
       desc: "Pembayaran bulanan server dan database",
       id: rUid(),
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3),
+      timestamp: Date.now() - 1000 * 60 * 60 * 3,
       type: "expense"
     },
     {
@@ -210,7 +210,7 @@ async function createTransaction(uid: string): Promise<void> {
       name: "3 Uang Pegangan Pertama",
       desc: "Isi saldo organisasi pertama kali",
       id: rUid(),
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2),
+      timestamp: Date.now() - 1000 * 60 * 60 * 2,
       type: "income"
     },
     {
@@ -219,7 +219,7 @@ async function createTransaction(uid: string): Promise<void> {
       name: "4 Bayar tagihan VPS",
       desc: "Pembayaran bulanan server dan database",
       id: rUid(),
-      timestamp: new Date(),
+      timestamp: Date.now(),
       type: "expense"
     }
   )

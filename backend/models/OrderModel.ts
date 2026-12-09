@@ -17,10 +17,9 @@ const schema = new Schema(
     addOns: { type: [String], enum: ["book-1"] },
     status: { type: String, enum: ["unpaid", "draft", "published", "paused", "expired", "bundling"], required: true },
     driveUrl: { type: String },
-    eventDate: { type: Date },
-    createdAt: { type: Date, required: true, default: new Date() },
-    expiresAt: { type: Date, required: true },
-    deleteAt: { type: Date, expires: 0 }
+    eventDate: { type: Number },
+    createdAt: { type: Number, required: true, default: Date.now() },
+    expiresAt: { type: Number, required: true }
   },
   {
     versionKey: false

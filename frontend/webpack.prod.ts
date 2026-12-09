@@ -103,7 +103,14 @@ const config: Configuration = {
         use: [MiniCssExtractPlugin.loader, "css-loader"]
       },
       {
-        test: /\.(ttf|woff|woff2|eot|png|jpe?g|gif|svg|avif|webp)$/i,
+        test: /\.(ttf|woff|woff2|eot)$/i,
+        type: "asset/resource",
+        generator: {
+          filename: "[name][ext]"
+        }
+      },
+      {
+        test: /\.(webp|png|jpg|jpeg|svg|gif)$/i,
         type: "asset/resource"
       }
     ]

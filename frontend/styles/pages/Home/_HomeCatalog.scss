@@ -4,7 +4,9 @@
 .catalog-section {
   padding-block: 5.5rem;
   background-color: h.$wine-merlot;
-  // background: radial-gradient(circle at 80% 10%, rgba(h.$wine-crimson, 0.25), transparent 45%), linear-gradient(180deg, h.$wine-velvet 0%, h.$wine-obsidian 100%);
+  background-image: url("./abstracts/nature-seamless.webp");
+  background-position: top center;
+  background-repeat: repeat;
   color: h.$cream-ivory;
 }
 

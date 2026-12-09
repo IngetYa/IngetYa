@@ -51,24 +51,24 @@
     font-weight: 600;
     color: h.$wine-burgundy;
     margin-bottom: 0.5rem;
+    text-align: center;
   }
 
   p {
     font-size: 0.92rem;
     color: v.$text-secondary;
+    text-align: center;
   }
 }
 
 .feature-icon {
-  width: 3rem;
-  height: 3rem;
   border-radius: 12px;
-  display: grid;
-  place-items: center;
+  margin: 0 auto;
   margin-bottom: 1.15rem;
   font-size: 1.15rem;
-  color: h.$cream-ivory;
-  background-color: h.$wine-rose;
+  color: h.$wine-rose;
+  text-align: center;
+  font-size: 2rem;
 }
 
 .feats-section {
@@ -97,28 +97,24 @@
   margin-left: auto;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.9rem;
+  border-radius: h.$radius-md;
+  background-color: v.$card-bg;
+  border: 1px solid v.$card-border;
+  background-image: url("./abstracts/moon-seamless.webp");
+  background-position: center center;
+  background-repeat: repeat;
+  box-shadow: v.$glass-shadow, v.$glass-inset;
+  padding: v.$medPadding;
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.35rem;
   }
 
   li {
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    padding: 1rem 1.2rem;
-    border-radius: h.$radius-md;
-    background-color: v.$card-bg;
-    border: 1px solid v.$card-border;
-
-    background-image: url("./abstracts/moon-seamless.webp");
-    background-position: center center;
-    background-repeat: repeat;
-    background-size: 50%;
-    box-shadow: v.$glass-shadow, v.$glass-inset;
-
+    padding: v.$medPadding;
     &:hover {
       border-color: h.$wine-rose;
     }

@@ -59,7 +59,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     userId: uid,
     roomId,
     readers: [],
-    createdAt: new Date()
+    createdAt: Date.now()
   }
 
   if (s.fileKey) {
@@ -79,7 +79,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
 
   const roomType: ChatRoomType = orderExists ? "order" : "support"
 
-  const now = new Date()
+  const now = Date.now()
 
   const discordParentChannelId = shared.webhookChannel.messaging_category
 

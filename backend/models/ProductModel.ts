@@ -14,7 +14,7 @@ const schema = new Schema(
     categories: { type: [String], required: true },
     previewUrl: { type: String, required: true },
     isActive: { type: Boolean, required: true, default: false },
-    updatedAt: { type: Date, required: true, default: new Date() }
+    updatedAt: { type: Number, required: true, default: Date.now() }
     // access: { type: [String], enum: ["ADMIN", "DEV"] }
   },
   {

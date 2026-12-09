@@ -10,7 +10,7 @@ const schema = new Schema(
     userId: { type: String, required: true },
     roomId: { type: String, required: true },
     size: { type: Number, required: true },
-    expiresAt: { type: Date, expires: 0 }
+    expiresAt: { type: Number }
   },
   {
     versionKey: false

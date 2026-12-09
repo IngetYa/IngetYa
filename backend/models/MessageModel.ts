@@ -13,8 +13,8 @@ const schema = new Schema(
     fileName: { type: String },
     text: { type: String },
     readers: { type: [String], default: [] },
-    createdAt: { type: Date, default: new Date() },
-    expiresAt: { type: Date, expires: 0 }
+    createdAt: { type: Number, default: Date.now() },
+    expiresAt: { type: Number }
   },
   {
     versionKey: false

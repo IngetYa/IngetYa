@@ -6,6 +6,9 @@
   background-color: h.$wine-merlot;
   border-top: 1px solid h.$wine-rose;
   border-bottom: 1px solid h.$wine-rose;
+  background-image: url("./abstracts/nature-seamless.webp");
+  background-position: top center;
+  background-repeat: repeat;
 }
 
 .stats-header {
@@ -21,27 +24,27 @@
   gap: 1.5rem;
 }
 
-.stat-card {
-  padding: 1.9rem 1.65rem;
-  border-radius: h.$radius-md;
-  background-color: h.$wine-velvet;
-  border: 1px solid h.$wine-merlot;
+// .stat-card {
+//   // padding: 1.9rem 1.65rem;
+//   // border-radius: h.$radius-md;
+//   // background-color: h.$wine-velvet;
+//   // border: 1px solid h.$wine-merlot;
 
-  &:hover {
-    border-color: h.$gold;
-  }
+//   // &:hover {
+//   //   border-color: h.$gold;
+//   // }
+// }
+
+.stat-featured {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: v.$smallPadding;
 }
 
 .stat-icon {
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background-color: h.$wine-merlot;
   color: h.$gold-bright;
-  margin-bottom: 1rem;
-  font-size: 1.05rem;
+  font-size: 1.75rem;
 }
 
 .stat-number {
@@ -57,10 +60,12 @@
   font-size: 1.02rem;
   font-weight: 600;
   color: h.$cream-ivory;
+  text-align: center;
 }
 
 .stat-desc {
   margin-top: 0.4rem;
   font-size: 0.87rem;
   color: h.$rose-mist;
+  text-align: center;
 }

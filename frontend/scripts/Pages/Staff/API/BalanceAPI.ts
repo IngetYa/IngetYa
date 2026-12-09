@@ -14,11 +14,11 @@ export class BalanceAPI {
   }
 
   findIncome(type: "last" | "first" = "first"): IBalance {
-    return this._data.filter((k) => k.type === "income").sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[type === "first" ? 0 : 1]
+    return this._data.filter((k) => k.type === "income").sort((a, b) => a.createdAt - b.createdAt)[type === "first" ? 0 : 1]
   }
 
   findExpense(type: "last" | "first" = "first"): IBalance {
-    return this._data.filter((k) => k.type === "expense").sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())[type === "first" ? 0 : 1]
+    return this._data.filter((k) => k.type === "expense").sort((a, b) => a.createdAt - b.createdAt)[type === "first" ? 0 : 1]
   }
 
   get currentBalance(): number {

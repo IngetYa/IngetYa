@@ -2,7 +2,7 @@ import cfg from "#cfg"
 import { rUid, getFileExtension, isTooLarge } from "#lib/gen"
 import FileModel from "#models/FileModel"
 import { IAny, IResTemp } from "#types/LibTypes"
-import { S3Client, PutObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3"
+import { S3Client, PutObjectCommand, HeadObjectCommand, DeleteObjectsCommand } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 
 export const s3 = new S3Client({
@@ -44,12 +44,6 @@ export async function verifyFileExists(fileKey: string): Promise<string | null> 
 
     const fileExists = await FileModel.findOne({ key: fileKey })
 
-    if (fileExists) {
-      fileExists.expiresAt = undefined
-      delete fileExists.expiresAt
-      await fileExists.save()
-    }
-
     return fileExists?.name || null
   } catch (err: unknown) {
     const error = err as IAny
@@ -74,14 +68,65 @@ export async function getPresignURL(folder: string, uid: string, roomId: string,
 
   const urlData = await generateUploadUrl(folder, s.filename, s.fileType, s.fileSize)
 
+  const isTemp = uid.startsWith("99") || roomId === uid
+  const isSupport = roomId === uid && !uid.startsWith("99")
+
+  const timeRule = isSupport ? 60 * 24 * 3 : 60 * 5
+
   await FileModel.create({
     key: urlData.fileKey,
     name: s.filename,
     userId: uid,
     roomId: roomId,
     size: s.fileSize,
-    expiresAt: new Date(Date.now() + 1000 * 60 * 300)
+    expiresAt: isTemp ? Date.now() + 1000 * 60 * timeRule : undefined
   })
 
   return { status: 200, data: urlData }
+}
+
+interface BatchDeleteResult {
+  deleted: string[]
+  errors: { key: string; message: string }[]
+}
+
+export async function deleteS3Files(fileKeys: string[]): Promise<BatchDeleteResult> {
+  if (fileKeys.length === 0) {
+    return { deleted: [], errors: [] }
+  }
+
+  const CHUNK_SIZE = 1000
+  const deleted: string[] = []
+  const errors: { key: string; message: string }[] = []
+
+  for (let i = 0; i < fileKeys.length; i += CHUNK_SIZE) {
+    const chunk = fileKeys.slice(i, i + CHUNK_SIZE)
+
+    const command = new DeleteObjectsCommand({
+      Bucket: cfg.S3_BUCKET_NAME,
+      Delete: {
+        Objects: chunk.map((key) => ({ Key: key })),
+        Quiet: false
+      }
+    })
+
+    const response = await s3.send(command)
+
+    if (response.Deleted) {
+      for (const item of response.Deleted) {
+        if (item.Key) deleted.push(item.Key)
+      }
+    }
+
+    if (response.Errors) {
+      for (const err of response.Errors) {
+        errors.push({
+          key: err.Key || "unknown",
+          message: err.Message || "Failed deleting object"
+        })
+      }
+    }
+  }
+
+  return { deleted, errors }
 }

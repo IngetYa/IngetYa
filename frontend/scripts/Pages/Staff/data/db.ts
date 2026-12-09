@@ -27,7 +27,7 @@ type LocalDBType = {
 
 const db: LocalDBType = {
   products: new ProductsAPI(),
-  me: { name: "unknown", createdAt: Date.now(), email: "unknown", id: "unknown", luna: "unknown" },
+  me: { name: "unknown", createdAt: Date.now(), email: "unknown", id: "unknown" },
   price: {
     "price_book-1": 7610000,
     "price_guest-1": 7610000,

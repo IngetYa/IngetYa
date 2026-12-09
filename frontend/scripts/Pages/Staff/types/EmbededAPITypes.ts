@@ -4,7 +4,7 @@ import type { IUser } from "@/types/UserTypes"
 export interface IOverview {
   id: string
   value: number
-  timestamp?: Date
+  timestamp?: number
 }
 type BalanceType = "income" | "expense" | "none"
 
@@ -13,7 +13,7 @@ export interface IBalance {
   type: BalanceType
   isRoot?: boolean
   isOrg?: boolean
-  createdAt: Date
+  createdAt: number
   group: "last" | "first"
 }
 
@@ -24,7 +24,7 @@ export interface ITransaction {
   desc?: string
   type: BalanceType
   author: string
-  timestamp: Date
+  timestamp: number
 }
 
 export interface IPaginatedMeta {

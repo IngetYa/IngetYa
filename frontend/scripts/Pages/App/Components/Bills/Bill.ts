@@ -183,7 +183,7 @@ export class Bill {
 
     const now = Date.now()
 
-    const expireTime = new Date(this.bill.expiresAt).getTime()
+    const expireTime = this.bill.expiresAt
 
     if (now >= expireTime) {
       eDue.classList.add("fail")

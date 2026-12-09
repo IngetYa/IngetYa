@@ -31,8 +31,8 @@ export class ConvoAPI {
 
   private sortData(data: IConvo[]): IConvo[] {
     return data.sort((a, b) => {
-      const timeA = new Date(a.lastMessage.createdAt).getTime()
-      const timeB = new Date(b.lastMessage.createdAt).getTime()
+      const timeA = a.lastMessage.createdAt
+      const timeB = b.lastMessage.createdAt
       return timeB - timeA
     })
   }

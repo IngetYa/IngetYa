@@ -16,7 +16,7 @@ import wa from "../whatsapp/wa"
 export interface IOverviewReturn {
   id: string
   value: number | string
-  timestamp?: Date
+  timestamp?: number
 }
 
 export async function getDataOverview(_uid: string): Promise<IResTemp> {

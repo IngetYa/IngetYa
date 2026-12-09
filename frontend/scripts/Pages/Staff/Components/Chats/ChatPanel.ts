@@ -386,7 +386,7 @@ export class ChatPanel {
     const objURL = file ? URL.createObjectURL(file) : undefined
 
     const msgData: IMessageStaff = {
-      createdAt: new Date(),
+      createdAt: Date.now(),
       id: tempChatId,
       readers: [],
       roomId: this.item.id,

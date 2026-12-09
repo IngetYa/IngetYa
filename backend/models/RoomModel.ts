@@ -11,8 +11,8 @@ const schema = new Schema(
     webhookId: { type: String, required: true },
     type: { type: String, enum: ["support", "order"], required: true },
     latestChatId: { type: String, required: true },
-    updatedAt: { type: Date, required: true },
-    expiresAt: { type: Date, expires: 0 }
+    updatedAt: { type: Number, required: true },
+    expiresAt: { type: Number }
   },
   {
     versionKey: false

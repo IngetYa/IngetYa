@@ -49,10 +49,10 @@ export async function SimulateOrder(uid: string, s: IOrderData): Promise<IResTem
 
   const orderId = `${rNumber(3)}${orderSize}`
 
-  const now = new Date()
+  const now = Date.now()
 
   const hour12 = 12 * 60 * 60 * 1000
-  const expiry = new Date(Date.now() + hour12)
+  const expiry = Date.now() + hour12
 
   const orderName = s.orderName
 

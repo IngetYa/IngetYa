@@ -6,6 +6,7 @@ import { isValidHash } from "../data/_HashList"
 import waittime from "@/lib/waittime"
 import { socket } from "@/core/Socket"
 import { socketHandler } from "./SocketHandler"
+import { fixViewPort } from "@/core/fixViewport"
 
 export type HistoryStateData = Record<string, IAny>
 
@@ -131,5 +132,7 @@ export class StateManager {
       history.replaceState({ path: "#explore", data: { first: true } }, "", "#explore")
       this.next({ path, data: { first: false } })
     }
+
+    fixViewPort(undefined, 2000)
   }
 }

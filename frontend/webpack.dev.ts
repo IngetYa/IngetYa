@@ -91,6 +91,13 @@ const config: Configuration = {
       },
       {
         test: /\.(ttf|woff|woff2|eot)$/i,
+        type: "asset/resource",
+        generator: {
+          filename: "[name][ext]"
+        }
+      },
+      {
+        test: /\.(webp|png|jpg|jpeg|svg|gif)$/i,
         type: "asset/resource"
       }
     ]

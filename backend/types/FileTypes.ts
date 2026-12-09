@@ -4,5 +4,5 @@ export interface IFile {
   userId: string
   roomId: string
   size: number
-  expiresAt?: Date
+  expiresAt?: number
 }

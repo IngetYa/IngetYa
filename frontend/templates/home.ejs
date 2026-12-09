@@ -4,17 +4,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <meta name="robots" content="notranslate" />
-  <meta name="google" content="notranslate" />
-  <meta name="color-scheme" content="light only" />
-  <meta name="description" content="IngetYa - Undangan digital romantis, elegan, dan eksklusif dengan fitur RSVP, galeri sinematik, dan sebar WhatsApp otomatis." />
 
-  <title>IngetYa Undangan Website Premium &amp; Eksklusif</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" id="meta-viewport" />
+
+  <meta name="robots" content="index, follow, notranslate" />
+  <meta name="google" content="index, follow, notranslate" />
+  <meta name="color-scheme" content="light only" />
+
+  <meta name="theme-color" content="#6a1728" />
+
+  <title>Undangan Website Premium Eksklusif - IngetYa</title>
+
+  <meta name="description" content="Undangan digital segudang fitur dan desain premium terlengkap dengan harga hemat di kantong. Atur galeri foto, video sinematik, musik, buku tamu, RSVP, QR daftar hadir, stok souvenir, dan layanan ekslusif lainnya hanya di IngetYa. Mulai dari ..." />
+  <meta name="author" content="IngetYa Digital" />
+  <meta name="keywords" content="undangan digital,undangan online,undangan website,undangan website denngan qr,undangan digital denngan buku tamu,undagan digital dengan rsvp,undangan digital premium,undangan digital website interaktif,ingetya,undangan website murah" />
+
+  <meta name="creator" content="IngetYa" />
+  <meta name="publisher" content="IngetYa" />
+
+  <link rel="canonical" href="https://ingetya.net" />
+
+  <meta property="og:title" content="Undangan Website Premium Eksklusif - IngetYa.net" />
+  <meta property="og:description" content="Undangan digital segudang fitur dan desain premium terlengkap dengan harga hemat di kantong. Atur galeri foto, video sinematik, musik, buku tamu, RSVP, QR daftar hadir, stok souvenir, dan layanan ekslusif lainnya hanya di IngetYa. Mulai dari ..." />
+  <meta property="og:url" content="https://ingetya.net" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:image" content="https://ingetya.net/static/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="IngetYa: Undangan Website Premium Eksklusif" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Undangan Website Premium Eksklusif - IngetYa.net" />
+  <meta name="twitter:description" content="Undangan digital segudang fitur dan desain premium terlengkap dengan harga hemat di kantong. Atur galeri foto, video sinematik, musik, buku tamu, RSVP, QR daftar hadir, stok souvenir, dan layanan ekslusif lainnya hanya di IngetYa. Mulai dari ..." />
+  <meta name="twitter:image" content="https://ingetya.net/static/og-image.png" />
+  <meta name="twitter:image:alt" content="IngetYa: Undangan Website Premium Eksklusif" />
+  <meta name="twitter:image:width" content="1200" />
+  <meta name="twitter:image:height" content="630" />
+
+  <link rel="icon" type="image/png" href="/static/favicon-96x96.png?v=20261210" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261210" />
+  <link rel="shortcut icon" href="/static/favicon.ico?v=20261210" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261210" />
+  <meta name="apple-mobile-web-app-title" content="IngetYa" />
+  <link rel="manifest" href="/static/site.webmanifest?v=20261210" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+
+  <link rel="preload" href="/bundle/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/bundle/fa-duotone-regular-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/bundle/fa-jelly-duo-regular-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/bundle/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="preload" href="/assets/logo/ingetya-glyph-gradient.webp" as="image" type="image/webp" fetchpriority="high" />
+  <link rel="preload" href="/assets/logo/ingetya-inline-wine.webp" as="image" type="image/webp" fetchpriority="high" />
+  <link rel="preload" href="/assets/logo/ingetya-glyph-white.webp" as="image" type="image/webp" />
+  <link rel="preload" href="/assets/logo/ingetya-inline-white.webp" as="image" type="image/webp" />
 </head>
 
 <body>
@@ -85,7 +132,10 @@
                   <span>&amp;</span>
                   Kamu
                 </h2>
-                <p class="mock-date">Sabtu, 11 Desember 2027 • Bali</p>
+                <p class="mock-date">
+                  <%= new Date().getFullYear() + 1 %>
+                </p>
+                <p class="mock-time">Pukul 18.00</p>
 
                 <div class="mock-divider" aria-hidden="true"></div>
 
@@ -95,9 +145,9 @@
                   <div><strong>17</strong><span>Menit</span></div>
                 </div>
 
-                <div class="mock-rsvp-pill">
-                  <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
-                  <span>Buka Undangan</span>
+                <div class="mock-rsvp-guest">
+                  <p class="mock-guest-label">Untuk</p>
+                  <p class="mock-guest-name">Dia</p>
                 </div>
               </div>
             </article>
@@ -105,7 +155,7 @@
             <div class="float-card float-card--rsvp">
               <i class="fajdr fa-circle-check" aria-hidden="true"></i>
               <div>
-                <strong>Dia</strong>
+                <strong>Seseorang</strong>
                 <span>Hadir • 2 Tamu</span>
               </div>
             </div>
@@ -132,19 +182,19 @@
 
         <div class="stats-grid">
           <article class="stat-card reveal-item">
-            <div class="stat-icon" aria-hidden="true">
-              <i class="fadr fa-ring-diamond"></i>
+            <div class="stat-featured">
+              <i class="fadr fa-ring-diamond stat-icon"></i>
+              <div class="stat-number" data-count="9850" data-suffix="+">9.850+</div>
             </div>
-            <div class="stat-number" data-count="9850" data-suffix="+">9.850+</div>
             <h3 class="stat-label">Total Pesanan Selesai</h3>
             <p class="stat-desc">Undangan pernikahan, tunangan, dan perayaan lainnya.</p>
           </article>
 
           <article class="stat-card reveal-item">
-            <div class="stat-icon" aria-hidden="true">
-              <i class="fadr fa-paint-roller"></i>
+            <div class="stat-featured">
+              <i class="fadr fa-paint-roller stat-icon"></i>
+              <div class="stat-number" data-count="120" data-suffix="+">120+</div>
             </div>
-            <div class="stat-number" data-count="120" data-suffix="+">120+</div>
             <h3 class="stat-label">Tema Eksklusif</h3>
             <p class="stat-desc">Dari nuansa modern, klasik, adat, minimalis, romantis, hingga yang tidak bisa disebutkan telah siap pakai.</p>
           </article>
@@ -267,14 +317,14 @@
           </h2>
         </div>
 
-        <ul class="feat-list fa-ul">
+        <ul class="feat-list fa-ul reveal-item">
           <li><span class="fa-li"><i class="fadr fa-pen-to-square"></i></span><span class="feat-text">Bebas Revisi Sampai Acara Dimulai</span></li>
           <li><span class="fa-li"><i class="fajdr fa-paper-plane"></i></span><span class="feat-text">Tool Sebar Undangan</span></li>
           <li><span class="fa-li"><i class="fajdr fa-user"></i></span><span class="feat-text">Nama Tamu</span></li>
           <li><span class="fa-li"><i class="fab fa-instagram"></i></span><span class="feat-text">Tombol Media Sosial</span></li>
           <li><span class="fa-li"><i class="fadr fa-timer"></i></span><span class="feat-text">Hitung Mundur Acara</span></li>
           <li><span class="fa-li"><i class="fajdr fa-location-dot"></i></span><span class="feat-text">Google Maps</span></li>
-          <li><span class="fa-li"><i class="fajdr fa-book-open"></i></span><span class="feat-text">RSVP</span></li>
+          <li><span class="fa-li"><i class="fajdr fa-book-open"></i></span><span class="feat-text">RSVP & Buku Tamu</span></li>
           <li><span class="fa-li"><i class="fadr fa-book-heart"></i></span><span class="feat-text">Wedding Wishes</span></li>
           <li><span class="fa-li"><i class="fajdr fa-compact-disc"></i></span><span class="feat-text">Background Music</span></li>
           <li><span class="fa-li"><i class="fadr fa-calendar-days"></i></span><span class="feat-text">Kalender Event</span></li>
@@ -381,19 +431,19 @@
           Melayani dengan sepenuh hati untuk setiap kisah perjalanan cinta
         </p>
         <div class="footer-socials" aria-label="Media sosial IngetYa">
-          <a href="https://www.instagram.com/ingetya.digital?utm_source=ingetya.net" target="_blank" rel="noopener noreferrer" aria-label="Instagram IngetYa">
+          <a href="https://www.instagram.com/ingetya.digital?utm_source=ingetya.net" target="_blank" rel="nofollow noopener noreferrer" aria-label="Instagram IngetYa">
             <span class="fa-stack fa-fw">
               <i class="soc-bg fas fa-circle fa-stack-2x"></i>
               <i class="soc-ic fab fa-instagram fa-stack-1x" aria-hidden="true"></i>
             </span>
           </a>
-          <a href="https://wa.me/6282323768559?utm_source=ingetya.net" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp IngetYa">
+          <a href="https://wa.me/6282323768559?utm_source=ingetya.net" target="_blank" rel="nofollow noopener noreferrer" aria-label="WhatsApp IngetYa">
             <span class="fa-stack fa-fw">
               <i class="soc-bg fas fa-circle fa-stack-2x"></i>
               <i class="soc-ic fab fa-whatsapp fa-stack-1x" aria-hidden="true"></i>
             </span>
           </a>
-          <a href="mailto:contact@ingetya.net" target="_blank" rel="noopener noreferrer" aria-label="Email IngetYa">
+          <a href="mailto:contact@ingetya.net" target="_blank" rel="nofollow noopener noreferrer" aria-label="Email IngetYa">
             <span class="fa-stack fa-fw">
               <i class="soc-bg fas fa-circle fa-stack-2x"></i>
               <i class="soc-ic fajdr fa-envelope fa-stack-1x" aria-hidden="true"></i>
@@ -425,8 +475,8 @@
       <div class="footer-col">
         <h3>Kontak</h3>
         <ul class="footer-contact">
-          <li><a href="mailto:contact@ingetya.net" target="_blank" rel="noopener noreferrer" aria-label="Email IngetYa"><i class="fajdr fa-envelope fa-fw" aria-hidden="true"></i> contact@ingetya.net</a></li>
-          <li><a href="https://wa.me/6282323768559?utm_source=ingetya.net" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp IngetYa"><i class="fab fa-whatsapp fa-fw" aria-hidden="true"></i> +62 823 2376 8559</a>
+          <li><a href="mailto:contact@ingetya.net" target="_blank" rel="nofollow noopener noreferrer" aria-label="Email IngetYa"><i class="fajdr fa-envelope fa-fw" aria-hidden="true"></i> contact@ingetya.net</a></li>
+          <li><a href="https://wa.me/6282323768559?utm_source=ingetya.net" target="_blank" rel="nofollow noopener noreferrer" aria-label="WhatsApp IngetYa"><i class="fab fa-whatsapp fa-fw" aria-hidden="true"></i> +62 823 2376 8559</a>
           </li>
           <li><i class="fajdr fa-clock fa-fw" aria-hidden="true"></i> 08.00 - 20.00 WIB</li>
           <li><i class="fajdr fa-location-dot fa-fw" aria-hidden="true"></i> Sumbermalang - Situbondo</li>
@@ -439,7 +489,55 @@
   </footer>
 
   <div class="live-chat-root">
-    <button type="button" class="chat-fab" id="chatFab" aria-label="Konsultasi Live Support">
+
+    <!-- ini cuma buat ngasih stylesheet. ntar bakal dipindah ke module conslut chat. -->
+
+    <section class="chat-widget" id="chatWidget" aria-label="Konsultasi & Support" aria-hidden="true">
+      <header class="chat-widget-header">
+        <div class="chat-widget-title">
+          <i class="fadr fa-headset" aria-hidden="true"></i>
+          <span>Konsultasi &amp; Support</span>
+        </div>
+        <button type="button" class="chat-minimize-btn" id="chatMinimizeBtn" aria-label="Minimize chat">
+          <i class="fas fa-minus" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="chat-widget-body">
+        <div class="chat-empty">
+          <div class="chat-empty-icon" aria-hidden="true">
+            <i class="fajdr fa-comment-dots"></i>
+          </div>
+          <p class="chat-empty-reply">Staff biasanya bales setelah beberapa menit.</p>
+          <p class="chat-empty-prompt">Langsung aja tanyain atau kasih informasi soal kebutuhan undangan kamu di sini.</p>
+        </div>
+
+        <div class="chat-messages">
+
+          <div class="chat-bubble me">
+            <div class="chat-bubble-name">Kamu</div>
+            <div class="chat-bubble-text">Halo min? Boleh nanya gak nih?</div>
+            <div class="chat-bubble-time">10:13</div>
+          </div>
+
+          <div class="chat-bubble staff">
+            <div class="chat-bubble-name">Staff IngetYa</div>
+            <div class="chat-bubble-text">Lha itu kan lagi nanya.. Langsung ngomong aja ga bisa kah anjeng :&rpar;</div>
+            <div class="chat-bubble-time">10:14</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-widget-input">
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="Tulis apa aja" maxlength="1000" aria-label="Tulis pertanyaan atau pesan"></textarea>
+        <button type="button" class="chat-send-btn" id="chatSendBtn" aria-label="Kirim pesan">
+          <i class="fajdr fa-paper-plane" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- tadinya dipisah, tapi animasinya sulit babiiii. kujadiin 1 parent sama widget, biar tinggal fade zoom in/out. -->
+    <button type="button" class="chat-fab" id="chatFab" aria-label="Konsultasi Live Support" aria-expanded="false">
       <i class="fajdr fa-comment-dots" aria-hidden="true"></i>
       <span class="chat-fab-label">Konsultasi</span>
     </button>

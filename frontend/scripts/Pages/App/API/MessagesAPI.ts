@@ -46,8 +46,8 @@ export class MessageAPI {
 
   private sortData(data: IMessageUser[]): IMessageUser[] {
     return data.sort((a, b) => {
-      const timeA = new Date(a.createdAt).getTime()
-      const timeB = new Date(b.createdAt).getTime()
+      const timeA = a.createdAt
+      const timeB = b.createdAt
       return timeA - timeB
     })
   }

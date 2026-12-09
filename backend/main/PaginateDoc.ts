@@ -104,7 +104,7 @@ export interface PaginatedRoomsResult<T> {
   }
 }
 
-function parseRoomCursor(cursor: string): { updatedAt: Date; _id: Types.ObjectId; snapshotAt: Date } {
+function parseRoomCursor(cursor: string): { updatedAt: number; _id: Types.ObjectId; snapshotAt: number } {
   const parts = cursor.split("_")
   if (parts.length !== 3) {
     throw new Error("Invalid cursor format")
@@ -119,15 +119,15 @@ function parseRoomCursor(cursor: string): { updatedAt: Date; _id: Types.ObjectId
   }
 
   return {
-    updatedAt: new Date(updatedAtMs),
+    updatedAt: updatedAtMs,
     _id: new Types.ObjectId(idStr),
-    snapshotAt: new Date(snapshotMs)
+    snapshotAt: snapshotMs
   }
 }
 
-export async function paginateRooms<T extends { _id: Types.ObjectId; updatedAt: Date }>(model: Model<T>, baseFilter: QueryFilter<T>, options: PaginationRoomsOptions = {}): Promise<PaginatedRoomsResult<T>> {
+export async function paginateRooms<T extends { _id: Types.ObjectId; updatedAt: number }>(model: Model<T>, baseFilter: QueryFilter<T>, options: PaginationRoomsOptions = {}): Promise<PaginatedRoomsResult<T>> {
   const limit = Math.min(100, Math.max(1, Math.floor(options.limit || 20)))
-  const currentSnapshotAt = new Date()
+  const currentSnapshotAt = Date.now()
 
   let olderQuery: QueryFilter<T> = { ...baseFilter }
 
@@ -172,7 +172,7 @@ export async function paginateRooms<T extends { _id: Types.ObjectId; updatedAt: 
     }
 
     const oldestDocInBatch = fetchedOlderDocs[fetchedOlderDocs.length - 1]
-    const nextCursor = hasOlderRooms && oldestDocInBatch ? `${new Date(oldestDocInBatch.updatedAt).getTime()}_${oldestDocInBatch._id.toString()}_${currentSnapshotAt.getTime()}` : null
+    const nextCursor = hasOlderRooms && oldestDocInBatch ? `${oldestDocInBatch.updatedAt}_${oldestDocInBatch._id.toString()}_${currentSnapshotAt}` : null
 
     const seenIds = new Set(updatedDocs.map((d) => d._id.toString()))
     const filteredOlderDocs = fetchedOlderDocs.filter((d) => !seenIds.has(d._id.toString()))
@@ -197,7 +197,7 @@ export async function paginateRooms<T extends { _id: Types.ObjectId; updatedAt: 
   }
 
   const oldestDocInBatch = docs[docs.length - 1]
-  const nextCursor = hasOlderRooms && oldestDocInBatch ? `${new Date(oldestDocInBatch.updatedAt).getTime()}_${oldestDocInBatch._id.toString()}_${currentSnapshotAt.getTime()}` : null
+  const nextCursor = hasOlderRooms && oldestDocInBatch ? `${oldestDocInBatch.updatedAt}_${oldestDocInBatch._id.toString()}_${currentSnapshotAt}` : null
 
   return {
     data: docs,

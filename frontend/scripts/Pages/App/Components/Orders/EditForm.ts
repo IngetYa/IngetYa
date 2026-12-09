@@ -282,7 +282,7 @@ export class EditForm {
       run: async () => {
         if (this.locked || this.manager.busy) return
         await waittime(120)
-        window.open(`/x/orders/folder/${encodeURIComponent(this.order.id)}`, "_blank", "noopener,noreferrer")
+        window.open(`/x/orders/folder/${encodeURIComponent(this.order.id)}`, "_blank", "nofollow,noopener,noreferrer")
       }
     })
 
@@ -346,7 +346,7 @@ export class EditForm {
 
       this.order.name = name
       this.order.slug = slug || undefined
-      this.order.eventDate = eventDateValue ? new Date(eventDateValue) : undefined
+      this.order.eventDate = eventDateValue ? new Date(eventDateValue).getTime() : undefined
 
       db.orders.update(this.order)
       this.orders.updateOrders(this.order)

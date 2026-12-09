@@ -11,7 +11,7 @@ const schema = new Schema(
     desc: { type: String },
     type: { type: String, enum: ["income", "expense", "none"], required: true },
     author: { type: String, required: true },
-    timestamp: { type: Date, required: true }
+    timestamp: { type: Number, required: true }
   },
   {
     versionKey: false

@@ -5,6 +5,7 @@ import MongoConnection from "#core/database"
 import bot from "#core/bot"
 import { startCrashHandler } from "#main/CrashHandler"
 import wa from "./whatsapp/wa"
+import { setCleanUp } from "#core/cleanUp"
 
 const PORT = cfg.APP_PORT
 
@@ -20,6 +21,8 @@ async function startWhatsApp(): Promise<void> {
 
 async function startServer(): Promise<void> {
   if (cfg.USE_WHATSAPP) startWhatsApp()
+
+  setCleanUp(true)
 
   app.listen(PORT, () => {
     logger.info(`[APP] HOME >> http://localhost:${PORT}`)

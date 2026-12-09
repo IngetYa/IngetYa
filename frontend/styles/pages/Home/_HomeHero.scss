@@ -118,7 +118,8 @@
 
 .mock-couple {
   font-family: v.$seriffont;
-  font-size: 2.15rem;
+  // font-size: 2.15rem;
+  font-size: 1.85rem;
   font-weight: 500;
   line-height: 1.05;
   margin-top: 0.8rem;
@@ -134,6 +135,11 @@
 
 .mock-date {
   margin-top: 0.85rem;
+  font-size: 0.78rem;
+  color: h.$rose-mist;
+}
+
+.mock-time {
   font-size: 0.78rem;
   color: h.$rose-mist;
 }
@@ -167,6 +173,21 @@
   span {
     font-size: 0.65rem;
     color: h.$rose-mist;
+  }
+}
+
+.mock-rsvp-guest {
+  margin-top: 1.4rem;
+  .mock-guest-label {
+    margin-top: 0.85rem;
+    font-size: 0.78rem;
+    color: h.$rose-mist;
+  }
+  .mock-guest-name {
+    font-family: v.$seriffont;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.05;
   }
 }
 

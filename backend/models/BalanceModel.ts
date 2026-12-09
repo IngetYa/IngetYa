@@ -8,7 +8,7 @@ const schema = new Schema(
     amount: { type: Number, required: true },
     type: { type: String, enum: ["income", "expense", "none"], required: true },
     isRoot: { type: Boolean },
-    createdAt: { type: Date, required: true }
+    createdAt: { type: Number, required: true }
   },
   {
     versionKey: false

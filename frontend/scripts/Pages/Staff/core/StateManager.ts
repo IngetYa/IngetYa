@@ -4,6 +4,7 @@ import { getHierarchy } from "@/core/hierarchy"
 import { getState } from "./HashState"
 import waittime from "@/lib/waittime"
 import { isValidHash } from "../data/_HashList"
+import { fixViewPort } from "@/core/fixViewport"
 
 export type HistoryStateData = Record<string, IAny>
 
@@ -117,5 +118,7 @@ export class StateManager {
       history.replaceState({ path: "#overview", data: { first: true } }, "", "#overview")
       this.next({ path, data: { first: false } })
     }
+
+    fixViewPort(undefined, 2000)
   }
 }

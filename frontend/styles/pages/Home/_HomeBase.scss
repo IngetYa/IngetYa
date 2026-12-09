@@ -10,7 +10,7 @@
 *::after {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  // box-sizing: border-box;
 }
 
 html {
@@ -25,12 +25,14 @@ html {
 
 body {
   width: 100%;
-  min-height: 100dvh;
+  height: 100dvh;
   overflow-x: clip;
   background-color: h.$wine-obsidian;
   color: h.$cream-ivory;
   line-height: 1.6;
   font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
@@ -46,6 +48,8 @@ a {
 button,
 input,
 textarea {
+  outline: none;
+  border: none;
   font-family: inherit;
   font-size: inherit;
   color: inherit;

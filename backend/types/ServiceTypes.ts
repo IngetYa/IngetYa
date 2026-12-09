@@ -13,7 +13,7 @@ export interface IProduct {
   templateId: string
   ownerId: string
   isActive: boolean
-  updatedAt: Date
+  updatedAt: number
 }
 
 export interface IContent {
@@ -42,10 +42,9 @@ export interface IOrder {
   addOns?: AddOnIds[]
   status: OrderStatus
   driveUrl?: string
-  eventDate?: Date
-  expiresAt: Date
-  createdAt: Date
-  deleteAt?: Date
+  eventDate?: number
+  expiresAt: number
+  createdAt: number
 }
 
 export interface IVirtualAccount {
@@ -65,7 +64,7 @@ export interface IBill {
   orderId: string
   price: number
   bypass?: boolean
-  expiresAt: Date
+  expiresAt: number
   userId: string
   order_id: string
   gross_amount: string
@@ -92,8 +91,8 @@ export interface IMessage {
   fileName?: string
   text?: string
   readers: string[]
-  createdAt: Date
-  expiresAt?: Date
+  createdAt: number
+  expiresAt?: number
 }
 
 export type ChatRoomType = "support" | "order"
@@ -106,8 +105,8 @@ export interface IRoom {
   channelId: string
   webhookId: string
   latestChatId: string
-  updatedAt: Date
-  expiresAt?: Date
+  updatedAt: number
+  expiresAt?: number
 }
 
 export interface IConvo {

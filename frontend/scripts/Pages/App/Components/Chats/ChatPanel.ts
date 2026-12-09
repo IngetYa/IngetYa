@@ -322,7 +322,7 @@ export class ChatPanel {
     const text = textRaw.replace(/{user_name}/g, db.me.name)
 
     this.updateChat({
-      createdAt: new Date(),
+      createdAt: Date.now(),
       id: Date.now().toString(36),
       readers: [],
       roomId: this.roomId,
@@ -418,7 +418,7 @@ export class ChatPanel {
     const objURL = file ? URL.createObjectURL(file) : undefined
 
     const msgData: IMessageUser = {
-      createdAt: new Date(),
+      createdAt: Date.now(),
       id: tempChatId,
       readers: [],
       roomId: this.roomId,

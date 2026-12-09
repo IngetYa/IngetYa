@@ -5,7 +5,7 @@ export interface IBalance {
   type: BalanceType
   isRoot?: boolean
   isOrg?: boolean
-  createdAt: Date
+  createdAt: number
 }
 
 export interface ITransaction {
@@ -15,5 +15,5 @@ export interface ITransaction {
   desc?: string
   type: BalanceType
   author: string
-  timestamp: Date
+  timestamp: number
 }

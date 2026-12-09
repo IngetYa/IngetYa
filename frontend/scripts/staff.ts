@@ -11,6 +11,7 @@ import staffLocaleData from "@/locales/StaffLocale.json"
 import { Splash } from "./Pages/Staff/Splash"
 import { eroot } from "@/core/kel"
 import { StateManager } from "./Pages/Staff/core/StateManager"
+import { fixViewPort } from "./core/fixViewport"
 
 function startApp(): void {
   loadLocale((newLang) => setLanguage(newLang))
@@ -26,6 +27,8 @@ function startApp(): void {
   })
 
   splash.loadData()
+
+  fixViewPort(undefined, 2000)
 }
 
 window.addEventListener("DOMContentLoaded", () => startApp())
