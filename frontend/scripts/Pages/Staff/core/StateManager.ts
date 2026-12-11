@@ -5,6 +5,8 @@ import { getState } from "./HashState"
 import waittime from "@/lib/waittime"
 import { isValidHash } from "../data/_HashList"
 import { fixViewPort } from "@/core/fixViewport"
+import { socket } from "@/core/Socket"
+import { socketHandler } from "./SocketHandler"
 
 export type HistoryStateData = Record<string, IAny>
 
@@ -96,9 +98,21 @@ export class StateManager {
     return this.isProcessing
   }
 
+  private updateSocket(msg: IAny): void {
+    socketHandler(msg)
+
+    this.stack.updateSocket(msg)
+  }
+
+  private onSocket(): void {
+    socket.onMessage((msg) => this.updateSocket(msg))
+  }
+
   init(): void {
     const stack = new Stack(this)
     this.stack = stack
+
+    this.onSocket()
 
     const hash = window.location.hash
     const rawPath = hash.length >= 1 ? hash : "#overview"

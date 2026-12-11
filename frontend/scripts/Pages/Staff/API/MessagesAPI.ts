@@ -30,8 +30,8 @@ export class MessageAPI {
 
   private sortData(data: IMessageStaff[]): IMessageStaff[] {
     return data.sort((a, b) => {
-      const timeA = a.createdAt
-      const timeB = b.createdAt
+      const timeA = new Date(a.createdAt).getTime()
+      const timeB = new Date(b.createdAt).getTime()
       return timeA - timeB
     })
   }

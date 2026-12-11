@@ -107,6 +107,12 @@ export class ConvoCard {
     this._onClick = newFunc
   }
 
+  updateItem(newItem: IConvo): void {
+    this.item = newItem
+    this.unreads = newItem.unreads
+    this.updateData()
+  }
+
   get html(): HTMLDivElement {
     return this.el
   }

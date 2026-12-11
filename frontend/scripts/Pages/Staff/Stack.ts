@@ -4,6 +4,7 @@ import { StackPrimary } from "./main/StackPrimary"
 import { eroot } from "@/core/kel"
 import { PagesRoot } from "./data/_PageList"
 import { isValidHash } from "./data/_HashList"
+import type { IAny } from "@/types/LibTypes"
 
 export class Stack {
   private king?: StackPrimary
@@ -40,6 +41,11 @@ export class Stack {
 
   private async startSecondary(_hierarchy: IStackHierarchy, _data?: HistoryStateData): Promise<void> {
     await this.destroyKing("secondary")
+  }
+
+  updateSocket(msg: IAny): void {
+    if (!this.king) return
+    this.king.updateSocket(msg)
   }
 
   async update(path: string, data?: HistoryStateData): Promise<void> {

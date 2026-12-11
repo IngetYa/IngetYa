@@ -15,7 +15,6 @@ import { ChatInputAttachment } from "./ChatInputAttachment"
 import { selectFile } from "@/core/FilePicker"
 import { sendChatMessage } from "@/lib/ChatSender"
 import { socket } from "@/core/Socket"
-import { type IMessageUser } from "@/Pages/App/API/MessagesAPI"
 
 export interface IChatPanelConfig {
   chats: Chats
@@ -46,8 +45,12 @@ export class ChatPanel {
   private eembed!: HTMLDivElement
   private eactions!: HTMLDivElement
   private eheader!: HTMLDivElement
+  private ebox!: HTMLDivElement
 
   private list: BubbleCard[] = []
+  private renderedMessageCount: number = 0
+  private isLoadingOlder: boolean = false
+  private hasInitialScrolled: boolean = false
 
   private textarea!: HTMLTextAreaElement
 
@@ -59,6 +62,7 @@ export class ChatPanel {
 
   private resizeObserver?: ResizeObserver
   private onWindowResize = () => this.updateMinHeight()
+  private onBoxScroll = () => this.handleBoxScroll()
 
   constructor(config: IChatPanelConfig) {
     const roomId = config.roomId
@@ -81,6 +85,7 @@ export class ChatPanel {
     this.writeData()
     this.onSocket()
     this.btnBackListener()
+    this.scrollListener()
     this.textAreaGrowListener()
     this.sendListener()
     this.fileListener()
@@ -141,6 +146,7 @@ export class ChatPanel {
     </div>`
 
     this.eheader = futor(".Header", this.el, "div")
+    this.ebox = futor(".StaffPage-Box", this.el, "div")
     this.efield = futor(".ChatMessages", this.el, "div")
     this.eembed = futor(".ChatEmbed", this.el, "div")
     this.eactions = futor(".ChatActions", this.el, "div")
@@ -261,7 +267,7 @@ export class ChatPanel {
       this.efield.firstChild.remove()
     }
 
-    this.renderItems()
+    await this.renderItems()
 
     if (this.onLoaded) {
       this.onLoaded()
@@ -270,7 +276,8 @@ export class ChatPanel {
   }
 
   private async renderItems(): Promise<void> {
-    const items = db.messages.getAll()
+    const allItems = db.messages.getAll()
+    const items = allItems.slice(-16)
 
     for (const item of items) {
       this.updateChat(item)
@@ -279,6 +286,90 @@ export class ChatPanel {
     await waittime()
 
     this.toBottomContent()
+    this.renderedMessageCount = this.list.length
+    this.hasInitialScrolled = true
+  }
+
+  private scrollListener(): void {
+    this.ebox.addEventListener("scroll", this.onBoxScroll, { passive: true })
+  }
+
+  private handleBoxScroll(): void {
+    if (!this.hasInitialScrolled || !this.isLoaded || this.isLoadingOlder || this.isDestroyed) return
+    if (this.ebox.scrollTop > 40) return
+
+    const meta = db.messages.Meta
+    if (!meta?.hasOlderMessages || !meta.nextCursor) return
+
+    this.loadOlderMessages(meta.nextCursor)
+  }
+
+  private async loadOlderMessages(cursor: string): Promise<void> {
+    if (this.isLoadingOlder || this.isDestroyed) return
+    this.isLoadingOlder = true
+
+    const loader = kel("div", "card card-loading card-loading-older")
+    loader.innerHTML = `
+      <div class="card-name"><div class="skeleton"></div></div>
+      <div class="card-text"><div class="skeleton"></div></div>
+      <div class="card-meta"><div class="skeleton"></div></div>`
+    this.efield.prepend(loader)
+
+    const res = await xhr.get(`/x/staff/data/messages/${this.roomId}/${encodeURIComponent(cursor)}`, {
+      statusToRetry: [429],
+      retryMs: 2000
+    })
+
+    loader.remove()
+
+    if (this.isDestroyed) {
+      this.isLoadingOlder = false
+      return
+    }
+
+    if (res.status === 401) {
+      this.isLoadingOlder = false
+      window.location.replace(`/portal?redirect=${createRedirect()}`)
+      return
+    }
+
+    if (!res.ok || !res.data) {
+      this.isLoadingOlder = false
+      return
+    }
+
+    const rawData = res.data as HistoryPaginatedResult<IMessageStaff>
+    const olderItems: IMessageStaff[] = rawData.data.map((k) => ({
+      ...k,
+      isSent: true
+    }))
+
+    db.messages.Meta = rawData.meta
+    db.messages.update(...olderItems)
+
+    const newOlderItems = olderItems.filter((item) => !this.list.some((card) => card.id === item.id || (item.tempId && card.id === item.tempId))).slice(-16)
+
+    if (newOlderItems.length > 0) {
+      const prevScrollHeight = this.ebox.scrollHeight
+      const prevScrollTop = this.ebox.scrollTop
+
+      const fragment = document.createDocumentFragment()
+      const newCards: BubbleCard[] = []
+
+      for (const item of newOlderItems) {
+        const card = new BubbleCard({ item, manager: this.manager, panel: this })
+        newCards.push(card)
+        fragment.append(card.html)
+      }
+
+      this.list.unshift(...newCards)
+      this.efield.prepend(fragment)
+      this.renderedMessageCount = this.list.length
+
+      this.ebox.scrollTop = prevScrollTop + (this.ebox.scrollHeight - prevScrollHeight)
+    }
+
+    this.isLoadingOlder = false
   }
 
   private updateChat(item: IMessageStaff, tempId?: string): void {
@@ -293,6 +384,7 @@ export class ChatPanel {
     const card = new BubbleCard({ item: item, manager: this.manager, panel: this })
 
     this.list.push(card)
+    this.renderedMessageCount = this.list.length
 
     this.efield.append(card.html)
 
@@ -471,7 +563,7 @@ export class ChatPanel {
     return this.el
   }
 
-  update(msg: IMessageUser): void {
+  update(msg: IMessageStaff): void {
     if (!msg.id || !msg.userId || !msg.roomId) return
     if (!msg.text && !msg.fileUrl) return
 
@@ -483,6 +575,7 @@ export class ChatPanel {
 
     if (this.roomId !== msg.roomId) return
 
+    db.messages.update({ ...msg, isSent: true })
     this.updateChat(msg, msg.tempId)
   }
 
@@ -494,6 +587,8 @@ export class ChatPanel {
     this._rippleCaches.forEach((ripple) => ripple.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
 
+    socket.removeMessageListener("chat_message", "chat_panel")
+
     this.textAreaRemoveListener()
 
     if (this.resizeObserver) {
@@ -501,6 +596,7 @@ export class ChatPanel {
       this.resizeObserver = undefined
     }
     window.removeEventListener("resize", this.onWindowResize)
+    this.ebox.removeEventListener("scroll", this.onBoxScroll)
 
     this.el.classList.add("out")
     this.el.onclick = null

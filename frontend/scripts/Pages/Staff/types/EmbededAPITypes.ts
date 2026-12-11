@@ -72,4 +72,5 @@ export interface IUserStaff extends IUser {
 export interface IMessageStaff extends IMessage {
   userName: string
   isSent?: boolean
+  tempId?: string
 }

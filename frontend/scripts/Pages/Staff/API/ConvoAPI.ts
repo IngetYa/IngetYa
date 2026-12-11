@@ -1,9 +1,18 @@
-import type { IHistoryPaginatedMeta } from "../types/EmbededAPITypes"
 import type { IConvo } from "@/types/ServiceTypes"
+
+export interface IConvoPaginatedMeta {
+  nextCursor: string | null
+  hasOlderRooms: boolean
+}
+
+export interface IConvoPaginatedResult<T> {
+  data: T[]
+  meta: IConvoPaginatedMeta
+}
 
 export class ConvoAPI {
   private _data: IConvo[] = []
-  private _meta?: IHistoryPaginatedMeta
+  private _meta?: IConvoPaginatedMeta
 
   private _loaded: boolean = false
 
@@ -21,18 +30,18 @@ export class ConvoAPI {
     return convo || null
   }
 
-  set Meta(meta: IHistoryPaginatedMeta) {
+  set Meta(meta: IConvoPaginatedMeta) {
     this._meta = meta
   }
 
-  get Meta(): IHistoryPaginatedMeta | null {
+  get Meta(): IConvoPaginatedMeta | null {
     return this._meta || null
   }
 
   private sortData(data: IConvo[]): IConvo[] {
     return data.sort((a, b) => {
-      const timeA = a.lastMessage.createdAt
-      const timeB = b.lastMessage.createdAt
+      const timeA = new Date(a.lastMessage?.createdAt || a.updatedAt).getTime()
+      const timeB = new Date(b.lastMessage?.createdAt || b.updatedAt).getTime()
       return timeB - timeA
     })
   }

@@ -6,8 +6,9 @@ import db from "../data/db"
 import xhr from "@/lib/xhr"
 import { createRedirect } from "@/lib/gen"
 import { lang } from "@/core/languages"
-import type { HistoryPaginatedResult } from "../types/EmbededAPITypes"
+import type { IConvoPaginatedResult } from "../API/ConvoAPI"
 import type { IConvo } from "@/types/ServiceTypes"
+import type { IAny } from "@/types/LibTypes"
 import { ConvoCard, NoDataConvoCard } from "../Components/Chats/ConvoCard"
 import { StateManager } from "../core/StateManager"
 import waittime from "@/lib/waittime"
@@ -29,11 +30,14 @@ export class Chats {
   private list: (ConvoCard | NoDataConvoCard)[] = []
 
   private isLoaded: boolean = false
+  private isLoadingOlder: boolean = false
   private onLoaded?: () => void
 
   private efield!: HTMLDivElement
 
   private ChatPanel?: ChatPanel
+
+  private onListScroll = () => this.handleListScroll()
 
   constructor(config: IPrimaryConfig) {
     this.king = config.king
@@ -41,6 +45,7 @@ export class Chats {
     this.anim = config.anim
 
     this.createElement()
+    this.scrollListener()
     this.writeData()
   }
 
@@ -184,12 +189,14 @@ export class Chats {
         return
       }
 
-      const data = res.data as HistoryPaginatedResult<IConvo>
+      const data = res.data as IConvoPaginatedResult<IConvo>
 
       db.convo.Meta = data.meta
       db.convo.update(...data.data)
       db.convo.isLoaded = true
     }
+
+    if (this.isDestroyed) return
 
     this.isLoaded = true
 
@@ -220,6 +227,102 @@ export class Chats {
     }
 
     this.writeNoData(items)
+  }
+
+  private scrollListener(): void {
+    this.el.addEventListener("scroll", this.onListScroll, { passive: true })
+  }
+
+  private handleListScroll(): void {
+    if (!this.isLoaded || this.isLoadingOlder || this.isDestroyed) return
+    if (this.ChatPanel) return
+
+    const meta = db.convo.Meta
+    if (!meta?.hasOlderRooms || !meta.nextCursor) return
+
+    const remainingBottom = this.el.scrollHeight - (this.el.scrollTop + this.el.clientHeight)
+    if (remainingBottom > 60) return
+
+    this.loadOlderRooms(meta.nextCursor)
+  }
+
+  private async loadOlderRooms(cursor: string): Promise<void> {
+    if (this.isLoadingOlder || this.isDestroyed) return
+    this.isLoadingOlder = true
+
+    const loader = kel("div", "UserCard UserCard-loading-older")
+    loader.innerHTML = `
+      <div class="UserProfile">
+        <div class="avatar skeleton"></div>
+        <div class="info">
+          <div class="name"><div class="skeleton"></div></div>
+          <div class="snippet"><div class="skeleton"></div></div>
+        </div>
+      </div>
+      <div class="UserStatus">
+        <div class="time"><div class="skeleton"></div></div>
+      </div>`
+    this.efield.append(loader)
+
+    const res = await xhr.get(`/x/staff/data/convo/${encodeURIComponent(cursor)}`, {
+      statusToRetry: [429],
+      retryMs: 2000
+    })
+
+    loader.remove()
+
+    if (this.isDestroyed) {
+      this.isLoadingOlder = false
+      return
+    }
+
+    if (res.status === 401) {
+      this.isLoadingOlder = false
+      window.location.replace(`/portal?redirect=${createRedirect()}`)
+      return
+    }
+
+    if (!res.ok || !res.data) {
+      this.isLoadingOlder = false
+      return
+    }
+
+    const data = res.data as IConvoPaginatedResult<IConvo>
+
+    db.convo.Meta = data.meta
+    db.convo.update(...data.data)
+
+    this.syncConvoCards()
+    this.isLoadingOlder = false
+  }
+
+  private syncConvoCards(): void {
+    const items = db.convo.getAll()
+
+    this.writeNoData(items)
+
+    items.forEach((item, index) => {
+      let card = this.list.find((k): k is ConvoCard => k instanceof ConvoCard && k.id === item.id)
+
+      if (card) {
+        card.updateItem(item)
+      } else {
+        card = new ConvoCard({ convo: this, item, manager: this.manager })
+        card.onClick(() => {
+          this.onCardClick(item)
+        })
+        this.list.push(card)
+      }
+
+      const currentAtPos = this.efield.children[index]
+      if (currentAtPos !== card.html) {
+        if (currentAtPos) {
+          this.efield.insertBefore(card.html, currentAtPos)
+        } else {
+          this.efield.append(card.html)
+        }
+      }
+    })
   }
 
   private onCardClick(item: IConvo): void {
@@ -320,9 +423,50 @@ export class Chats {
     this.list.splice(0, this.list.length)
   }
 
+  updateSocket(msg: IAny): void {
+    if (!msg || msg.type !== "chat_message" || this.isDestroyed || !this.isLoaded) return
+
+    const roomId = msg.roomId as string | undefined
+    if (!roomId) return
+
+    const updatedConvo = db.convo.find(roomId)
+    if (!updatedConvo) return
+
+    const nodataCard = this.list.find((k) => k.id === "nodata")
+    if (nodataCard) {
+      nodataCard.destroy()
+      const idx = this.list.indexOf(nodataCard)
+      if (idx !== -1) this.list.splice(idx, 1)
+    }
+
+    const existingCard = this.list.find((k): k is ConvoCard => k instanceof ConvoCard && k.id === roomId)
+
+    if (existingCard) {
+      existingCard.updateItem(updatedConvo)
+      if (this.efield.firstChild !== existingCard.html) {
+        this.efield.prepend(existingCard.html)
+      }
+      return
+    }
+
+    const card = new ConvoCard({ convo: this, item: updatedConvo, manager: this.manager })
+    card.onClick(() => {
+      this.onCardClick(updatedConvo)
+    })
+
+    this.list.push(card)
+    this.efield.prepend(card.html)
+  }
+
   async destroy(anim?: string): Promise<void> {
+    this.isDestroyed = true
+    this.el.removeEventListener("scroll", this.onListScroll)
     this._rippleCaches.forEach((r) => r.stopListener())
     this._rippleCaches.splice(0, this._rippleCaches.length)
+
+    if (this.ChatPanel) {
+      await this.ChatPanel.destroy()
+    }
 
     if (anim) {
       this.el.classList.add(anim)

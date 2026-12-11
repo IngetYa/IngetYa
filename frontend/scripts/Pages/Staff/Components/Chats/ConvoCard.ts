@@ -73,7 +73,7 @@ export class ConvoCard {
     esinppet.innerHTML = lastMessage
 
     const etime = futor(".time", this.el)
-    etime.innerHTML = sdate.dateOrTime(this.item.lastMessage.createdAt || Date.now())
+    etime.innerHTML = sdate.dateOrTime(this.item.lastMessage?.createdAt || this.item.updatedAt || Date.now())
 
     const eStatus = futor(".UserStatus", this.el)
 
@@ -105,6 +105,12 @@ export class ConvoCard {
 
   onClick(newFunc: () => void): void {
     this._onClick = newFunc
+  }
+
+  updateItem(newItem: IConvo): void {
+    this.item = newItem
+    this.unreads = newItem.unreads
+    this.updateData()
   }
 
   get html(): HTMLDivElement {

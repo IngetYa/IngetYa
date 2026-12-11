@@ -68,16 +68,16 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     chatData.fileName = filename
   }
 
-  const orderExists = await OrderModel.exists({ id: roomId })
+  const order = await OrderModel.findOne({ id: roomId }, { _id: 0, id: 1, name: 1, userId: 1 }).lean()
 
-  if (!orderExists) {
+  if (!order) {
     if (!isStaff && roomId !== uid) return { status: 404 }
 
     const userExists = await UserModel.exists({ id: roomId })
     if (!userExists) return { status: 404 }
   }
 
-  const roomType: ChatRoomType = orderExists ? "order" : "support"
+  const roomType: ChatRoomType = order ? "order" : "support"
 
   const now = Date.now()
 
@@ -98,14 +98,14 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
       dchannel = await guild.channels.create({
         name: `${roomType}-${roomId}`,
         type: ChannelType.GuildText,
-        parent: discordParentChannelId,
-        permissionOverwrites: [
-          {
-            id: shared.webhookChannel.role_staff,
-            allow: ["ViewChannel", "ReadMessageHistory"],
-            deny: ["SendMessages"]
-          }
-        ]
+        parent: discordParentChannelId
+        // permissionOverwrites: [
+        //   {
+        //     id: shared.webhookChannel.role_staff,
+        //     allow: ["ViewChannel", "ReadMessageHistory"],
+        //     deny: ["SendMessages"]
+        //   }
+        // ]
       })
     }
 
@@ -115,7 +115,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     if (oldWebhook) {
       dwebhook = oldWebhook
     } else {
-      dwebhook = await dchannel.createWebhook({ name: `${orderExists ? "Order" : "Support"} ${roomId}` })
+      dwebhook = await dchannel.createWebhook({ name: `${order ? "Order" : "Support"} ${roomId}` })
     }
 
     await RoomModel.updateOne({ id: roomId }, { $set: { latestChatId: chatId, channelId: dchannel.id, webhookId: dwebhook.id, updatedAt: now } })
@@ -124,19 +124,19 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
       const channelCreated = await guild.channels.create({
         name: `${roomType}-${roomId}`,
         type: ChannelType.GuildText,
-        parent: discordParentChannelId,
-        permissionOverwrites: [
-          {
-            id: shared.webhookChannel.role_staff,
-            allow: ["ViewChannel", "ReadMessageHistory"],
-            deny: ["SendMessages"]
-          }
-        ]
+        parent: discordParentChannelId
+        // permissionOverwrites: [
+        //   {
+        //     id: shared.webhookChannel.role_staff,
+        //     allow: ["ViewChannel", "ReadMessageHistory"],
+        //     deny: ["SendMessages"]
+        //   }
+        // ]
       })
 
       dchannel = channelCreated
 
-      const webhookCreated = await dchannel.createWebhook({ name: `${orderExists ? "Order" : "Support"} ${roomId}` })
+      const webhookCreated = await dchannel.createWebhook({ name: `${order ? "Order" : "Support"} ${roomId}` })
 
       dwebhook = webhookCreated
 
@@ -146,7 +146,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
 
     const createdRoom = await RoomModel.create({
       id: roomId,
-      userId: uid,
+      userId: order?.userId || roomId,
       channelId,
       webhookId,
       type: roomType,
@@ -170,7 +170,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
       webhookData.files = [fileUrl]
     }
 
-    dwebhook.send(webhookData)
+    dwebhook.send(webhookData).catch(() => {})
   }
 
   const supportIds = sockets.getUserIds("staff")
@@ -180,7 +180,9 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
     ...createdMessage.toObject(),
     tempId: s.tempId,
     roomId,
+    roomUserId: room.userId,
     roomType: room.type,
+    roomName: order?.name || `Support-${roomId}`,
     isSent: true
   }
 
@@ -192,7 +194,7 @@ export async function sendUserChatMessage(uid: string, roomId: string, s: IMessa
 }
 
 export async function getUserConvo(uid: string, cursor?: string): Promise<IResTemp> {
-  const rooms = await paginateRooms(RoomModel, { userId: uid }, { cursor: cursor, limit: 100 })
+  const rooms = await paginateRooms(RoomModel, { userId: uid }, { cursor: cursor, limit: 20 })
 
   const orderIds = rooms.data.filter((k) => k.type === "order").map((k) => k.id)
 

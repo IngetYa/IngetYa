@@ -475,6 +475,14 @@
     "id": "Reset Pencarian",
     "en": "Reset Search"
   },
+  "order_slug_exists": {
+    "id": "Slug <b>{slug}</b> ngga tersedia",
+    "en": "Slug <b>{slug}</b> is not available"
+  },
+  "order_slug_length": {
+    "id": "Slug harus berisi minimal 3 huruf dengan maksimal 200 huruf",
+    "en": "Slug must contain at least 3 characters and no more than 200 characters"
+  },
   "label_order_slug": {
     "id": "Slug (URL Unik)",
     "en": "Slug (Unique URL)"

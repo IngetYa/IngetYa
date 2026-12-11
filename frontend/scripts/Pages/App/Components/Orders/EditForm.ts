@@ -14,8 +14,6 @@ import { pickDate, pickerAbort, pickTime } from "@/lib/DateTimePicker"
 import sdate from "@/lib/sdate"
 import db from "../../data/db"
 
-const slugRegex = /^[a-z0-9-]+$/
-
 export interface EditFormConfig {
   manager: StateManager
   orders: Orders
@@ -48,6 +46,7 @@ export class EditForm {
     this.portalPlanListener()
     this.dateTimePickerListener()
     this.formListener()
+    this.inpSlugListener()
   }
 
   private createElement(): void {
@@ -324,6 +323,8 @@ export class EditForm {
         return
       }
 
+      const slugRegex = /^[a-z0-9-]+$/
+
       if (slug && !slugRegex.test(slug)) {
         await formAlert(lang("alert_order_slug_invalid"))
         this.locked = false
@@ -333,13 +334,14 @@ export class EditForm {
       const payload = {
         name,
         slug: slug || undefined,
-        eventDate: eventDateValue
+        eventDate: eventDateValue ? new Date(eventDateValue).getTime() : undefined
       }
 
       const res = await formLoading(xhr.post(`/x/orders/update/${this.order.id}`, payload))
 
       if (!res.ok) {
-        await formAlert(lang(res.code || "error"))
+        const msg = lang(res.code || "error").replace(/{slug}/g, slug || "-")
+        await formAlert(msg)
         this.locked = false
         return
       }
@@ -354,7 +356,15 @@ export class EditForm {
       doTell(lang("order_edit_saved"), "jelly-duo regular check")
 
       this.locked = false
-      this.goHistoryBack()
+    }
+  }
+
+  private inpSlugListener(): void {
+    const slugReplacer = /[^a-zA-Z0-9]+/g
+
+    const inp = futor("#order-slug", this.el, "input")
+    inp.oninput = () => {
+      inp.value = inp.value.replace(slugReplacer, "-")
     }
   }
 

@@ -74,7 +74,7 @@ export class HomeCatalog {
     await waittime(1000)
 
     // const res = await xhr.get("/x/explore/public-products", { retryMs: 2000, statusToRetry: [429, 400, 404, 500, 501, 502, 503, 504, 505] })
-    const res = await xhr.get("/x/explore/public-products", { retryMs: 2000 })
+    const res = await xhr.get("/x/explore/public-products", { statusToRetry: [429], retryMs: 2000 })
 
     if (!res.ok) {
       await waittime(1000)

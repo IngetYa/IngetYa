@@ -14,6 +14,7 @@ import { Users } from "../Tabs/Users"
 import { Account } from "../Tabs/Account"
 import { Products } from "../Tabs/Products"
 import { Wangsaf } from "../Tabs/Wangsaf"
+import type { IAny } from "@/types/LibTypes"
 
 export interface IContentConfig {
   king: StackPrimary
@@ -123,6 +124,12 @@ export class Content {
     if (anim) await waittime()
 
     if (hierarchy) await sect.handleHistory(hierarchy)
+  }
+
+  updateSocket(msg: IAny): void {
+    if (!this.sect) return
+
+    this.sect.updateSocket?.(msg)
   }
 
   async destroy(): Promise<void> {}

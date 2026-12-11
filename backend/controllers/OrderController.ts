@@ -219,13 +219,25 @@ export async function createOrder(uid: string, s: IOrderData): Promise<IResTemp>
 export async function updateOrder(uid: string, orderId: string, s: Partial<IOrder>): Promise<IResTemp> {
   const isStringName = typeof s.name === "string"
   const isStringSlug = typeof s.slug === "string"
-  const isStringDate = typeof s.eventDate === "string"
+  const isStringDate = typeof s.eventDate === "number"
 
   if (!isStringDate && !isStringSlug && !isStringName) return { status: 200 }
 
   const order = await OrderModel.findOne({ id: orderId, userId: uid })
 
   if (!order) return { status: 404 }
+
+  if (s.slug) {
+    const slugReplacer = /[^a-zA-Z0-9]+/g
+    const slug = s.slug.trim().replace(slugReplacer, "-")
+    const isSlugExists = await OrderModel.exists({ slug, id: { $ne: orderId } })
+
+    if (isSlugExists) return { status: 409, code: "order_slug_exists" }
+
+    if (slug.length < 3 || slug.length > 200) return { status: 400, code: "order_slug_length" }
+
+    order.slug = slug
+  }
 
   if (s.name) {
     order.name = s.name.trim()
@@ -234,8 +246,6 @@ export async function updateOrder(uid: string, orderId: string, s: Partial<IOrde
   if (s.eventDate) {
     order.eventDate = s.eventDate
   }
-
-  order.slug = s.slug?.trim()
 
   await order.save()
 
